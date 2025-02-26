@@ -30,8 +30,30 @@ class SongsService {
     return result.rows[0].id;
   }
 
-  async getSongs() {
-    const result = await this._pool.query('select * from songs');
+  async getSongs({ title, performer }) {
+    let query;
+    if (title != null) {
+      if (performer != null) {
+        query = {
+          text: 'select * from songs where title ~* $1 and performer ~* $2',
+          values: [title, performer],
+        };
+      } else {
+        query = {
+          text: 'select * from songs where title ~* $1',
+          values: [title],
+        };
+        console.log('here!');
+      }
+    } else if (performer != null) {
+      query = {
+        text: 'select * from songs where performer ~* $1',
+        values: [performer],
+      };
+    } else {
+      query = 'select * from songs';
+    }
+    const result = await this._pool.query(query);
     return result.rows.map(mapDBToSongs);
   }
 

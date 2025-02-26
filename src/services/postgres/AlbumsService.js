@@ -1,7 +1,7 @@
 const { Pool } = require('pg');
 const { nanoid } = require('nanoid');
 const InvariantError = require('../../exceptions/InvariantError');
-const { mapDBtoAlbum } = require('../../utils');
+const { mapDBtoAlbum, mapDBToSongs } = require('../../utils');
 const NotFoundError = require('../../exceptions/NotFoundError');
 
 class AlbumsService {
@@ -33,13 +33,28 @@ class AlbumsService {
       text: 'select * from albums where id = $1',
       values: [id],
     };
-    const result = await this._pool.query(query);
 
-    if (!result.rows.length) {
+    const songlist = {
+      text: 'select * from songs where album_id = $1',
+      values: [id],
+    };
+
+    const album = await this._pool.query(query);
+    const songs = await this._pool.query(songlist);
+
+    const result = album.rows.map(mapDBtoAlbum)[0];
+
+    if (!result) {
       throw new NotFoundError('Album tidak ditemukan!');
     }
 
-    return result.rows.map(mapDBtoAlbum)[0];
+    if (!songs.rows.length) {
+      result.songs = songs.rows;
+    } else {
+      result.songs = songs.rows.map(mapDBToSongs);
+    }
+
+    return result;
   }
 
   async editAlbumById(id, { name, year }) {
