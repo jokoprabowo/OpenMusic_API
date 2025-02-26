@@ -5,17 +5,16 @@ class AlbumsHandler {
     this._service = service;
     this._validator = validator;
 
-    this.putAlbumByIdHandler = this.putAlbumByIdHandler.bind(this);
-    this.getAlbumsHandler = this.getAlbumsHandler.bind(this);
+    this.postAlbumHandler = this.postAlbumHandler.bind(this);
+    this.getAlbumByIdHandler = this.getAlbumByIdHandler.bind(this);
     this.putAlbumByIdHandler = this.putAlbumByIdHandler.bind(this);
     this.deleteAlbumByIdHandler = this.deleteAlbumByIdHandler.bind(this);
   }
 
-  async postAlbumsHandler(request, h) {
+  async postAlbumHandler(request, h) {
     try {
       this._validator.validateAlbumPayload(request.payload);
-      const { name, year } = request.payload;
-      const albumId = await this._service.addAlbum({ name, year });
+      const albumId = await this._service.addAlbum(request.payload);
 
       const response = h.response({
         status: 'success',
@@ -44,14 +43,34 @@ class AlbumsHandler {
     }
   }
 
-  async getAlbumsHandler() {
-    const albums = await this._service.getAlbums();
-    return {
-      status: 'success',
-      data: {
-        albums,
-      },
-    };
+  async getAlbumByIdHandler(request, h) {
+    try {
+      const { id } = request.params;
+      const album = await this._service.getAlbumById(id);
+
+      const response = h.response({
+        status: 'success',
+        data: {
+          album,
+        },
+      });
+      return response;
+    } catch (error) {
+      if (error instanceof ClientError) {
+        const response = h.response({
+          status: 'fail',
+          message: error.message,
+        }).code(error.statusCode);
+        return response;
+      }
+
+      const response = h.response({
+        status: 'error',
+        message: 'Maaf, terjadi kegagalan pada server kami.',
+      });
+      console.log(error);
+      return response;
+    }
   }
 
   async putAlbumByIdHandler(request, h) {

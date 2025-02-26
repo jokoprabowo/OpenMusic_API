@@ -10,7 +10,7 @@ class AlbumsService {
   }
 
   async addAlbum({ name, year }) {
-    const id = nanoid(8);
+    const id = ''.concat('album-', nanoid(16));
     const createdAt = new Date().toISOString();
     const updatedAt = createdAt;
 
@@ -28,29 +28,38 @@ class AlbumsService {
     return result.rows[0].id;
   }
 
-  async getAlbums() {
-    const result = await this._pool.query('select * from albums');
-    return result.rows.map(mapDBtoAlbum);
+  async getAlbumById(id) {
+    const query = {
+      text: 'select * from albums where id = $1',
+      values: [id],
+    };
+    const result = await this._pool.query(query);
+
+    if (!result.rows.length) {
+      throw new NotFoundError('Album tidak ditemukan!');
+    }
+
+    return result.rows.map(mapDBtoAlbum)[0];
   }
 
   async editAlbumById(id, { name, year }) {
     const updatedAt = new Date().toISOString();
 
     const query = {
-      tex: 'update albums set name = $1, year = $2, updated_at = $3 where id = $4 returning id',
+      text: 'update albums set name = $1, year = $2, updated_at = $3 where id = $4 returning id',
       values: [name, year, updatedAt, id],
     };
 
     const result = await this._pool.query(query);
 
-    if (!result.rows[0].id) {
+    if (!result.rows.length) {
       throw new NotFoundError('Gagal memperbarui album. Id tidak ditemukan!');
     }
   }
 
   async deleteAlbumById(id) {
     const query = {
-      text: 'delete from albums where id = $1',
+      text: 'delete from albums where id = $1 returning id',
       values: [id],
     };
 

@@ -2,34 +2,38 @@ const mapDBtoAlbum = ({
   id,
   name,
   year,
-  created_at,
-  updated_at,
 }) => ({
   id,
   name,
   year,
-  createdAt: created_at,
-  updatedA: updated_at,
 });
 
-const mapDBtoSong = ([
+const mapDBToSongs = ({
+  id,
+  title,
+  performer,
+}) => ({
+  id,
+  title,
+  performer,
+});
+
+const mapDBtoSong = ({
+  id,
   title,
   year,
   genre,
   performer,
-  duraion,
-  albumId,
-  created_at,
-  updated_at,
-]) => ({
+  duration,
+  album_id,
+}) => ({
+  id,
   title,
   year,
   genre,
   performer,
-  duraion,
-  albumId,
-  createdAt: created_at,
-  updatedA: updated_at,
+  duration,
+  albumId: album_id,
 });
 
-module.exports = { mapDBtoAlbum, mapDBtoSong };
+module.exports = { mapDBtoAlbum, mapDBToSongs, mapDBtoSong };
