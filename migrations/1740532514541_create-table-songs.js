@@ -35,8 +35,22 @@ exports.up = (pgm) => {
       notNull: true,
     },
   });
+
+  pgm.addConstraint('songs', 'fk_album', {
+    foreignKeys: {
+      columns: 'album_id',
+      references: 'albums(id)',
+    },
+  });
 };
 
 exports.down = (pgm) => {
+  pgm.dropConstraint('songs', 'fk_album', {
+    foreignKeys: {
+      columns: 'album_id',
+      references: 'albums(id)',
+    },
+  });
+
   pgm.dropTable('songs');
 };
