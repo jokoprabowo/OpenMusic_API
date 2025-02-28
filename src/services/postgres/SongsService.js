@@ -43,7 +43,6 @@ class SongsService {
           text: 'select * from songs where title ~* $1',
           values: [title],
         };
-        console.log('here!');
       }
     } else if (performer != null) {
       query = {
