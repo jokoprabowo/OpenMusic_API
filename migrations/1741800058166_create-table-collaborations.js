@@ -6,7 +6,7 @@ exports.up = (pgm) => {
       type: 'VARCHAR(50)',
       primaryKey: true,
     },
-    note_id: {
+    playlist_id: {
       type: 'VARCHAR(50)',
       notNull: true,
     },
@@ -24,18 +24,18 @@ exports.up = (pgm) => {
     },
   });
 
-  pgm.addConstraint('collaborations', 'unique_note_id_and_user_id', 'UNIQUE(note_id, user_id)');
+  pgm.addConstraint('collaborations', 'unique_playlist_id_and_user_id', 'UNIQUE(playlist_id, user_id)');
 
-  pgm.addConstraint('collaborations', 'fk_collaborations.note_id_notes.id', {
-    foreignKey: {
-      columns: 'note_id',
-      references: 'notes(id)',
+  pgm.addConstraint('collaborations', 'fk_collaborations.playlist_id_playlists.id', {
+    foreignKeys: {
+      columns: 'playlist_id',
+      references: 'playlists(id)',
       onDelete: 'cascade',
     },
   });
 
   pgm.addConstraint('collaborations', 'fk_collaborations.user_id_users.id', {
-    foreignKey: {
+    foreignKeys: {
       columns: 'user_id',
       references: 'users(id)',
       onDelete: 'cascade',
@@ -44,9 +44,9 @@ exports.up = (pgm) => {
 };
 
 exports.down = (pgm) => {
-  pgm.dropConstraint('collaborations', 'unique_note_id_and_user_id');
+  pgm.dropConstraint('collaborations', 'unique_playlist_id_and_user_id');
 
-  pgm.dropConstraint('collaborations', 'fk_collaborations.note_id_notes.id');
+  pgm.dropConstraint('collaborations', 'fk_collaborations.playlist_id_playlists.id');
 
   pgm.dropConstraint('collaborations', 'fk_collaborations.user_id_users.id');
 

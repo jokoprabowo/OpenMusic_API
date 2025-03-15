@@ -24,8 +24,8 @@ exports.up = (pgm) => {
     },
   });
 
-  pgm.addConstraint('playlists, fk_playlists.owner_users.id', {
-    foreignKey: {
+  pgm.addConstraint('playlists', 'fk_playlists.owner_users.id', {
+    foreignKeys: {
       columns: 'owner',
       references: 'users(id)',
       onDelete: 'cascade',
