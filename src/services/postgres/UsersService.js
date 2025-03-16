@@ -19,7 +19,7 @@ class UsersService {
     const updatedAt = createdAt;
 
     const query = {
-      text: 'insert into users values ($1, $2, $3, $4, $5, $6) returning id',
+      text: 'insert into users values($1, $2, $3, $4, $5, $6) returning id',
       values: [id, username, hashedPassword, fullname, createdAt, updatedAt],
     };
 
@@ -52,7 +52,7 @@ class UsersService {
 
     const result = await this._pool.query(query);
 
-    if (!result.rows.length) {
+    if (result.rows.length > 0) {
       throw new InvariantError('Gagal menambahkan pengguna. Username sudah digunakan.');
     }
   }
