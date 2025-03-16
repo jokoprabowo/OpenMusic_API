@@ -3,6 +3,7 @@ const { nanoid } = require('nanoid');
 const bcrypt = require('bcrypt');
 const InvariantError = require('../../exceptions/InvariantError');
 const NotFoundError = require('../../exceptions/NotFoundError');
+const AuthenticationError = require('../../exceptions/AuthenticationError');
 
 class UsersService {
   constructor() {
@@ -63,18 +64,18 @@ class UsersService {
       values: [username],
     };
 
-    const result = this._pool.query(query);
+    const result = await this._pool.query(query);
 
     if (!result.rows.length) {
-      throw new InvariantError('Kredensial yang anda berikan salah!');
+      throw new AuthenticationError('Kredensial yang anda berikan salah!');
     }
 
     const { id, password: hashedPassword } = result.rows[0];
 
-    const match = bcrypt.compare(password, hashedPassword);
+    const match = await bcrypt.compare(password, hashedPassword);
 
     if (!match) {
-      throw new InvariantError('Kredensial yang anda berikan salah!');
+      throw new AuthenticationError('Kredensial yang anda berikan salah!');
     }
 
     return id;
