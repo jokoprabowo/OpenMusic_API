@@ -5,8 +5,9 @@ const NotFoundError = require('../../exceptions/NotFoundError');
 const AuthorizationError = require('../../exceptions/AuthorizationError');
 
 class PlaylistsService {
-  constructor() {
+  constructor(collaborationsService) {
     this._pool = new Pool();
+    this._collaborationsService = collaborationsService;
   }
 
   async addPlaylist(name, owner) {
@@ -31,29 +32,26 @@ class PlaylistsService {
     const query = {
       text: `select playlists.id, playlists.name, users.username
       from playlists
+      left join collaborations on collaborations.playlist_id = playlists.id
       left join users on users.id = playlists.owner
-      where playlists.owner = $1`,
+      where collaborations.user_id = $1 or playlists.owner = $1`,
       values: [id],
     };
 
     const result = await this._pool.query(query);
 
-    if (!result.rows.length) {
-      throw new NotFoundError('Playlist tidak ditemukan!');
-    }
-
     return result.rows;
   }
 
-  async getPlaylistById(id, owner) {
-    await this.verifyPlaylistOwner(id, owner);
+  async getPlaylistById(playlistId, owner) {
+    await this.verifyPlaylistAccess(playlistId, owner);
 
     const query = {
       text: `select playlists.id, playlists.name, users.username
       from playlists
       left join users on users.id = playlists.owner
       where playlists.id = $1`,
-      values: [id],
+      values: [playlistId],
     };
 
     const result = await this._pool.query(query);
@@ -84,18 +82,33 @@ class PlaylistsService {
     }
   }
 
-  async deletePlaylistById(id, owner) {
-    await this.verifyPlaylistOwner(id, owner);
+  async deletePlaylistById(playlistId, owner) {
+    await this.verifyPlaylistOwner(playlistId, owner);
 
     const query = {
       text: 'delete from playlists where id = $1 returning id',
-      values: [id],
+      values: [playlistId],
     };
 
     const result = await this._pool.query(query);
 
     if (!result.rows.length) {
       throw new NotFoundError('Playlist gagal dihapus. Id tidak ditemukan!');
+    }
+  }
+
+  async verifyPlaylistAccess(playlistId, userId) {
+    try {
+      await this.verifyPlaylistOwner(playlistId, userId);
+    } catch (error) {
+      if (error instanceof NotFoundError) {
+        throw error;
+      }
+      try {
+        await this._collaborationsService.verifyCollaborator(playlistId, userId);
+      } catch {
+        throw error;
+      }
     }
   }
 }

@@ -33,7 +33,7 @@ class UsersService {
     return result.rows[0].id;
   }
 
-  async getUsernameById(userId) {
+  async getUserById(userId) {
     const query = {
       text: 'select * from users where id = $1',
       values: [userId],
