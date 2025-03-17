@@ -24,7 +24,10 @@ exports.up = (pgm) => {
       type: 'INTEGER',
     },
     album_id: {
-      type: 'TEXT',
+      type: 'VARCHAR(50)',
+    },
+    playlist_id: {
+      type: 'VARCHAR(50)',
     },
     created_at: {
       type: 'TEXT',
