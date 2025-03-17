@@ -10,15 +10,17 @@ class SongsService {
   }
 
   async addSong({
-    title, year, genre, performer, duration = null, albumId = null,
+    title, year, genre, performer, duration = null, albumId = null, playlistId = null,
   }) {
     const id = ''.concat('song-', nanoid(16));
     const createdAt = new Date().toISOString();
     const updatedAt = createdAt;
 
     const query = {
-      text: 'insert into songs values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id',
-      values: [id, title, year, genre, performer, duration, albumId, createdAt, updatedAt],
+      text: 'insert into songs values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id',
+      values: [
+        id, title, year, genre, performer, duration, albumId, playlistId, createdAt, updatedAt,
+      ],
     };
 
     const result = await this._pool.query(query);
@@ -56,6 +58,21 @@ class SongsService {
     return result.rows.map(mapDBToSongs);
   }
 
+  async getSongsByPlaylistId(id) {
+    const query = {
+      text: 'select id, title, performer from songs where playlist_id = $1',
+      values: [id],
+    };
+
+    const songs = await this._pool.query(query);
+
+    if (!songs.rows.length) {
+      throw new NotFoundError('Lagu tidak ditemukan!');
+    }
+
+    return songs.rows;
+  }
+
   async getSongById(id) {
     const query = {
       text: 'select * from songs where id = $1',
@@ -72,20 +89,20 @@ class SongsService {
   }
 
   async editSongById(id, {
-    title, year, genre, performer, duration = null, albumId = null,
+    title, year, genre, performer, duration = null, albumId = null, playlistId = null,
   }) {
     const updatedAt = new Date().toISOString();
 
     const query = {
       text: 'update songs set title = $1, year = $2, genre = $3, performer = $4, duration = $5,'
-      + ' album_id = $6, updated_at = $7 where id = $8 returning id',
-      values: [title, year, genre, performer, duration, albumId, updatedAt, id],
+      + ' album_id = $6, playlist_id = $7, updated_at = $8 where id = $9 returning id',
+      values: [title, year, genre, performer, duration, albumId, playlistId, updatedAt, id],
     };
 
     const result = await this._pool.query(query);
 
     if (!result.rows.length) {
-      throw new NotFoundError('Gagal memperbarui lagu, id tida ditemukan!');
+      throw new NotFoundError('Gagal memperbarui lagu, id tidak ditemukan!');
     }
   }
 
@@ -99,6 +116,32 @@ class SongsService {
 
     if (!result.rows.length) {
       throw new NotFoundError('Lagu gagal dihapus. Id tidak ditemukan!');
+    }
+  }
+
+  async addSongIntoPlaylist(playlistId, songId) {
+    const query = {
+      text: 'update songs set playlist_id = $1 where id = $2 returning id',
+      values: [playlistId, songId],
+    };
+
+    const result = await this._pool.query(query);
+
+    if (!result.rows.length) {
+      throw new NotFoundError('Gagal menambahkan lagu ke playlist. Id tidak ditemukan!');
+    }
+  }
+
+  async deleteSongFromPlaylist(songId) {
+    const query = {
+      text: 'update songs set playlist_id = NULL where id = $1 returning id',
+      values: [songId],
+    };
+
+    const result = await this._pool.query(query);
+
+    if (!result.rows.length) {
+      throw new NotFoundError('Gagal menghapus lagu, id tidak ditemukan!');
     }
   }
 }

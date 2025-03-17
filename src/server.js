@@ -13,10 +13,14 @@ const UsersService = require('./services/postgres/UsersService');
 const UsersValidator = require('./validators/users');
 const users = require('./api/users');
 
-const authentications = require('./api/authentications');
 const AuthenticationsService = require('./services/postgres/AuthenticationsService');
 const TokenManager = require('./tokenize/TokenManager');
 const AuthenticationsValidator = require('./validators/authentications');
+const authentications = require('./api/authentications');
+
+const PlaylistsService = require('./services/postgres/PlaylistsService');
+const PlaylistsValidator = require('./validators/playlists');
+const playlists = require('./api/playlists');
 
 const ClientError = require('./exceptions/ClientError');
 require('dotenv').config();
@@ -26,6 +30,7 @@ const init = async () => {
   const songsService = new SongsService();
   const usersService = new UsersService();
   const authenticationsService = new AuthenticationsService();
+  const playlistsService = new PlaylistsService();
 
   const server = Hapi.server({
     port: process.env.PORT,
@@ -88,6 +93,14 @@ const init = async () => {
         usersService,
         tokenManager: TokenManager,
         validator: AuthenticationsValidator,
+      },
+    },
+    {
+      plugin: playlists,
+      options: {
+        playlistsService,
+        songsService,
+        validator: PlaylistsValidator,
       },
     },
   ]);
