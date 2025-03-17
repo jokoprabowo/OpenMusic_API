@@ -7,11 +7,13 @@ module.exports = {
   register: async (server, {
     playlistsService,
     songsService,
+    activitiesService,
     validator,
   }) => {
     const playlistsHandler = new PlaylistsHandler(
       playlistsService,
       songsService,
+      activitiesService,
       validator,
     );
     server.route(routes(playlistsHandler));

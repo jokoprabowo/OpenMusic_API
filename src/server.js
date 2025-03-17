@@ -26,6 +26,8 @@ const CollaborationsService = require('./services/postgres/CollaborationsService
 const CollaborationsValidator = require('./validators/collaborations');
 const collaboraions = require('./api/collaborations');
 
+const ActivitiesService = require('./services/postgres/ActivitiesService');
+
 const ClientError = require('./exceptions/ClientError');
 require('dotenv').config();
 
@@ -34,6 +36,7 @@ const init = async () => {
   const songsService = new SongsService();
   const usersService = new UsersService();
   const authenticationsService = new AuthenticationsService();
+  const activitiesService = new ActivitiesService();
   const collaborationsService = new CollaborationsService(usersService);
   const playlistsService = new PlaylistsService(collaborationsService);
 
@@ -105,6 +108,7 @@ const init = async () => {
       options: {
         playlistsService,
         songsService,
+        activitiesService,
         validator: PlaylistsValidator,
       },
     },

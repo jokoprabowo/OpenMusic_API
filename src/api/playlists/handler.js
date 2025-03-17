@@ -1,7 +1,8 @@
 class PlaylistsHandler {
-  constructor(playlistsService, songsService, validator) {
+  constructor(playlistsService, songsService, activitiesService, validator) {
     this._playlistsService = playlistsService;
     this._songsService = songsService;
+    this._activitiesService = activitiesService;
     this._validator = validator;
 
     this.postPlaylistHandler = this.postPlaylistHandler.bind(this);
@@ -10,6 +11,7 @@ class PlaylistsHandler {
     this.getSongsByPlaylistIdhandler = this.getSongsByPlaylistIdhandler.bind(this);
     this.deleteSongFromPlaylistHandler = this.deleteSongFromPlaylistHandler.bind(this);
     this.deletePlaylistByIdHandler = this.deletePlaylistByIdHandler.bind(this);
+    this.getPlaylistActivitiesHandler = this.getPlaylistActivitiesHandler.bind(this);
   }
 
   async postPlaylistHandler(request, h) {
@@ -49,9 +51,11 @@ class PlaylistsHandler {
     const { songId } = request.payload;
     const { id: playlistId } = request.params;
     const { id: credentialId } = request.auth.credentials;
+    const action = 'add';
 
     await this._playlistsService.verifyPlaylistAccess(playlistId, credentialId);
     await this._songsService.addSongIntoPlaylist(playlistId, songId);
+    await this._activitiesService.addActivities(playlistId, songId, credentialId, action);
 
     const response = h.response({
       status: 'success',
@@ -86,9 +90,11 @@ class PlaylistsHandler {
     const { songId } = request.payload;
     const { id: playlistId } = request.params;
     const { id: credentialId } = request.auth.credentials;
+    const action = 'delete';
 
     await this._playlistsService.verifyPlaylistAccess(playlistId, credentialId);
     await this._songsService.deleteSongFromPlaylist(songId);
+    await this._activitiesService.addActivities(playlistId, songId, credentialId, action);
 
     const response = h.response({
       status: 'success',
@@ -107,6 +113,24 @@ class PlaylistsHandler {
     const response = h.response({
       status: 'success',
       message: 'Playlist berhasil dihapus!',
+    });
+
+    return response;
+  }
+
+  async getPlaylistActivitiesHandler(request, h) {
+    const { id: playlistId } = request.params;
+    const { id: credentialId } = request.auth.credentials;
+
+    await this._playlistsService.verifyPlaylistAccess(playlistId, credentialId);
+    const activities = await this._activitiesService.getActivitiesByPlaylistId(playlistId);
+
+    const response = h.response({
+      status: 'success',
+      data: {
+        playlistId,
+        activities,
+      },
     });
 
     return response;
