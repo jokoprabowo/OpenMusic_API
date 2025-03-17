@@ -24,7 +24,10 @@ exports.up = (pgm) => {
       type: 'INTEGER',
     },
     album_id: {
-      type: 'TEXT',
+      type: 'VARCHAR(50)',
+    },
+    playlist_id: {
+      type: 'VARCHAR(50)',
     },
     created_at: {
       type: 'TEXT',
@@ -36,21 +39,17 @@ exports.up = (pgm) => {
     },
   });
 
-  pgm.addConstraint('songs', 'fk_album', {
+  pgm.addConstraint('songs', 'fk_songs.album_id_albums.id', {
     foreignKeys: {
       columns: 'album_id',
       references: 'albums(id)',
+      onDelete: 'cascade',
     },
   });
 };
 
 exports.down = (pgm) => {
-  pgm.dropConstraint('songs', 'fk_album', {
-    foreignKeys: {
-      columns: 'album_id',
-      references: 'albums(id)',
-    },
-  });
+  pgm.dropConstraint('songs', 'fk_songs.album_id_albums.id');
 
   pgm.dropTable('songs');
 };
