@@ -22,6 +22,10 @@ const PlaylistsService = require('./services/postgres/PlaylistsService');
 const PlaylistsValidator = require('./validators/playlists');
 const playlists = require('./api/playlists');
 
+const CollaborationsService = require('./services/postgres/CollaborationsService');
+const CollaborationsValidator = require('./validators/collaborations');
+const collaboraions = require('./api/collaborations');
+
 const ClientError = require('./exceptions/ClientError');
 require('dotenv').config();
 
@@ -30,7 +34,8 @@ const init = async () => {
   const songsService = new SongsService();
   const usersService = new UsersService();
   const authenticationsService = new AuthenticationsService();
-  const playlistsService = new PlaylistsService();
+  const collaborationsService = new CollaborationsService(usersService);
+  const playlistsService = new PlaylistsService(collaborationsService);
 
   const server = Hapi.server({
     port: process.env.PORT,
@@ -101,6 +106,14 @@ const init = async () => {
         playlistsService,
         songsService,
         validator: PlaylistsValidator,
+      },
+    },
+    {
+      plugin: collaboraions,
+      options: {
+        playlistsService,
+        collaborationsService,
+        validator: CollaborationsValidator,
       },
     },
   ]);
