@@ -93,7 +93,7 @@ class PlaylistsHandler {
     const action = 'delete';
 
     await this._playlistsService.verifyPlaylistAccess(playlistId, credentialId);
-    await this._songsService.deleteSongFromPlaylist(songId);
+    await this._songsService.deleteSongFromPlaylist(playlistId, songId);
     await this._activitiesService.addActivities(playlistId, songId, credentialId, action);
 
     const response = h.response({

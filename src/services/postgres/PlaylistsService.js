@@ -5,9 +5,10 @@ const NotFoundError = require('../../exceptions/NotFoundError');
 const AuthorizationError = require('../../exceptions/AuthorizationError');
 
 class PlaylistsService {
-  constructor(collaborationsService) {
+  constructor(collaborationsService, songService) {
     this._pool = new Pool();
     this._collaborationsService = collaborationsService;
+    this._songService = songService;
   }
 
   async addPlaylist(name, owner) {
@@ -61,6 +62,23 @@ class PlaylistsService {
     }
 
     return result.rows[0];
+  }
+
+  async getSongsByPlaylistId(playlistId) {
+    const query = {
+      text: 'select id, name from playlists where id = $1',
+      values: [playlistId],
+    };
+
+    const result = await this._pool.query(query);
+    const results = await this._songService.getSongsByPlaylistId(playlistId);
+
+    const playlist = result.rows[0];
+    const songs = results.rows;
+
+    playlist.songs = songs;
+
+    return playlist;
   }
 
   async verifyPlaylistOwner(playlistId, owner) {

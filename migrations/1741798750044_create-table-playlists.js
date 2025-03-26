@@ -31,20 +31,10 @@ exports.up = (pgm) => {
       onDelete: 'cascade',
     },
   });
-
-  pgm.addConstraint('songs', 'fk_songs.playlist_id_playlists.id', {
-    foreignKeys: {
-      columns: 'playlist_id',
-      references: 'playlists(id)',
-      onDelete: 'cascade',
-    },
-  });
 };
 
 exports.down = (pgm) => {
   pgm.dropConstraint('playlists', 'fk_playlists.owner_users.id');
-
-  pgm.dropConstraint('songs', 'fk_songs.playlist_id_playlists.id');
 
   pgm.dropTable('playlists');
 };
