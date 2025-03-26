@@ -26,9 +26,6 @@ exports.up = (pgm) => {
     album_id: {
       type: 'VARCHAR(50)',
     },
-    playlist_id: {
-      type: 'VARCHAR(50)',
-    },
     created_at: {
       type: 'TEXT',
       notNull: true,
