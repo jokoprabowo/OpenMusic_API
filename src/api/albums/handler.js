@@ -1,20 +1,25 @@
 const ClientError = require('../../exceptions/ClientError');
 
 class AlbumsHandler {
-  constructor(service, validator) {
-    this._service = service;
+  constructor(albumsService, storageService, validator) {
+    this._albumsService = albumsService;
+    this._storageService = storageService;
     this._validator = validator;
 
     this.postAlbumHandler = this.postAlbumHandler.bind(this);
     this.getAlbumByIdHandler = this.getAlbumByIdHandler.bind(this);
     this.putAlbumByIdHandler = this.putAlbumByIdHandler.bind(this);
     this.deleteAlbumByIdHandler = this.deleteAlbumByIdHandler.bind(this);
+    this.postAlbumCoverHandler = this.postAlbumCoverHandler.bind(this);
+    this.postLikeAlbumByIdHandler = this.postLikeAlbumByIdHandler.bind(this);
+    this.deleteLikeAlbumByIdHandler = this.deleteLikeAlbumByIdHandler.bind(this);
+    this.getLikesAlbumByIdHandler = this.getLikesAlbumByIdHandler.bind(this);
   }
 
   async postAlbumHandler(request, h) {
     try {
       this._validator.validateAlbumPayload(request.payload);
-      const albumId = await this._service.addAlbum(request.payload);
+      const albumId = await this._albumsService.addAlbum(request.payload);
 
       const response = h.response({
         status: 'success',
@@ -46,7 +51,7 @@ class AlbumsHandler {
   async getAlbumByIdHandler(request, h) {
     try {
       const { id } = request.params;
-      const album = await this._service.getAlbumById(id);
+      const album = await this._albumsService.getAlbumById(id);
 
       const response = h.response({
         status: 'success',
@@ -78,7 +83,7 @@ class AlbumsHandler {
       this._validator.validateAlbumPayload(request.payload);
       const { id } = request.params;
 
-      await this._service.editAlbumById(id, request.payload);
+      await this._albumsService.editAlbumById(id, request.payload);
 
       return {
         status: 'success',
@@ -106,7 +111,7 @@ class AlbumsHandler {
   async deleteAlbumByIdHandler(request, h) {
     try {
       const { id } = request.params;
-      await this._service.deleteAlbumById(id);
+      await this._albumsService.deleteAlbumById(id);
 
       return {
         status: 'success',
@@ -129,6 +134,63 @@ class AlbumsHandler {
       console.error(error);
       return response;
     }
+  }
+
+  async postAlbumCoverHandler(request, h) {
+    const { cover } = request.payload;
+
+    this._validator.validateAlbumCoverPayload(cover.hapi.headers);
+
+    const filename = await this._storageService.writeFile(cover, cover.hapi);
+
+    const fileLocation = `http://${process.env.HOST}:${process.env.PORT}/albums/images/${filename}`;
+
+    await this._albumsService.addAlbumCover(request.params.id, fileLocation);
+
+    const response = h.response({
+      status: 'success',
+      message: 'Sampul berhasil diunggah',
+    }).code(201);
+    return response;
+  }
+
+  async postLikeAlbumByIdHandler(request, h) {
+    const { id } = request.params;
+    const { id: credentialId } = request.auth.credentials;
+
+    await this._albumsService.addLikeAlbumById(id, credentialId);
+
+    const response = h.response({
+      status: 'success',
+      message: 'Like berhasil ditambahkan',
+    }).code(201);
+
+    return response;
+  }
+
+  async deleteLikeAlbumByIdHandler(request) {
+    const { id } = request.params;
+    const { id: credentialId } = request.auth.credentials;
+
+    await this._albumsService.deleteLikeAlbumById(id, credentialId);
+
+    return {
+      status: 'success',
+      message: 'Like berhasil dihapus',
+    };
+  }
+
+  async getLikesAlbumByIdHandler(request, h) {
+    const { id } = request.params;
+
+    const { likes, source } = await this._albumsService.getLikesAlbumById(id);
+    const response = h.response({
+      status: 'success',
+      data: {
+        likes,
+      },
+    }).code(200).header('X-Data-Source', source);
+    return response;
   }
 }
 
