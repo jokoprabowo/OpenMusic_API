@@ -1,7 +1,7 @@
-const redis = require('redis');
+import redis from 'redis';
 
 class CacheService {
-  constructor() {
+  constructor(private readonly _client: redis.RedisClientType) {
     this._client = redis.createClient({
       socket: {
         host: process.env.REDIS_SERVER,
@@ -15,13 +15,13 @@ class CacheService {
     this._client.connect();
   }
 
-  async set(key, value, expirationInSecond = 1800) {
+  async set(key: string, value: string, expirationInSecond = 1800) {
     await this._client.set(key, value, {
       EX: expirationInSecond,
     });
   }
 
-  async get(key) {
+  async get(key: string) {
     const result = await this._client.get(key);
 
     if (result === null) throw new Error('Cache tidak ditemukan');
@@ -29,9 +29,9 @@ class CacheService {
     return result;
   }
 
-  delete(key) {
+  delete(key: string) {
     return this._client.del(key);
   }
 }
 
-module.exports = CacheService;
+export default CacheService;
