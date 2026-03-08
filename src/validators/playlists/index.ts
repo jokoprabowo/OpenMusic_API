@@ -1,22 +1,20 @@
-const InvariantError = require('../../exceptions/InvariantError');
-const {
+import { InvariantError } from '../../exceptions';
+import {
   PlaylistPayloadSchema,
   SongOnPlaylistPayloadSchema,
-} = require('./schema');
+} from './schema';
 
-const PlaylistsValidator = {
-  validatePlaylistPayload: (payload) => {
+export const PlaylistsValidator = {
+  validatePlaylistPayload: (payload: unknown) => {
     const validationResult = PlaylistPayloadSchema.validate(payload);
     if (validationResult.error) {
       throw new InvariantError(validationResult.error.message);
     }
   },
-  validateSongOnPlaylistPayload: (payload) => {
+  validateSongOnPlaylistPayload: (payload: unknown) => {
     const validationResult = SongOnPlaylistPayloadSchema.validate(payload);
     if (validationResult.error) {
       throw new InvariantError(validationResult.error.message);
     }
   },
 };
-
-module.exports = PlaylistsValidator;

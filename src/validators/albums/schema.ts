@@ -1,13 +1,13 @@
-const Joi = require('joi');
+import Joi from 'joi';
 
 const currentYear = new Date().getFullYear();
 
-const AlbumPayloadSchema = Joi.object({
+export const AlbumPayloadSchema = Joi.object({
   name: Joi.string().required(),
   year: Joi.number().min(1900).max(currentYear).required(),
 });
 
-const AlbumCoverPayloadSchema = Joi.object({
+export const AlbumCoverPayloadSchema = Joi.object({
   'content-type': Joi.string().valid(
     'image/apng',
     'image/avif',
@@ -17,8 +17,3 @@ const AlbumCoverPayloadSchema = Joi.object({
     'image/webp',
   ).required(),
 }).unknown();
-
-module.exports = {
-  AlbumPayloadSchema,
-  AlbumCoverPayloadSchema,
-};

@@ -1,29 +1,27 @@
-const InvariantError = require('../../exceptions/InvariantError');
-const {
+import { InvariantError } from '../../exceptions';
+import {
   PostAuthenticationPayloadSchema,
   PutAuthenticationPayloadSchema,
   DeleteAuthenticationPayloadSchema,
-} = require('./schema');
+} from './schema';
 
-const AuthenticationsValidator = {
-  validatePostAuthenticationPayload: (payload) => {
+export const AuthenticationsValidator = {
+  validatePostAuthenticationPayload: (payload: unknown) => {
     const validationResult = PostAuthenticationPayloadSchema.validate(payload);
     if (validationResult.error) {
       throw new InvariantError(validationResult.error.message);
     }
   },
-  validatePutAuthenticationPayload: (payload) => {
+  validatePutAuthenticationPayload: (payload: unknown) => {
     const validationResult = PutAuthenticationPayloadSchema.validate(payload);
     if (validationResult.error) {
       throw new InvariantError(validationResult.error.message);
     }
   },
-  validateDeleteAuthenticationPayload: (payload) => {
+  validateDeleteAuthenticationPayload: (payload: unknown) => {
     const validationResult = DeleteAuthenticationPayloadSchema.validate(payload);
     if (validationResult.error) {
       throw new InvariantError(validationResult.error.message);
     }
   },
 };
-
-module.exports = AuthenticationsValidator;

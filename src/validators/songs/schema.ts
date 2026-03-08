@@ -1,8 +1,8 @@
-const Joi = require('joi');
+import Joi from 'joi';
 
 const currentYear = new Date().getFullYear();
 
-const SongPayloadSchema = Joi.object({
+export const SongPayloadSchema = Joi.object({
   title: Joi.string().required(),
   year: Joi.number().min(1900).max(currentYear).required(),
   genre: Joi.string().required(),
@@ -10,5 +10,3 @@ const SongPayloadSchema = Joi.object({
   duration: Joi.number(),
   albumId: Joi.string(),
 });
-
-module.exports = { SongPayloadSchema };
