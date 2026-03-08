@@ -1,3 +1,4 @@
+export { AppError } from './AppError';
 export { AuthenticationError } from './AuthenticationError';
 export { AuthorizationError } from './AuthorizationError';
 export { ClientError } from './ClientError';
