@@ -1,15 +1,15 @@
-const { nanoid } = require('nanoid');
-const { Pool } = require('pg');
-const InvariantError = require('../../exceptions/InvariantError');
-const NotFoundError = require('../../exceptions/NotFoundError');
+import { nanoid } from 'nanoid';
+import { Pool } from 'pg';
+import { InvariantError, NotFoundError } from '../../exceptions';
+import UsersService from './UsersService';
 
 class CollaborationsService {
-  constructor(usersService) {
-    this._pool = new Pool();
-    this._usersService = usersService;
-  }
+  constructor(
+    private readonly _pool: Pool,
+    private readonly _usersService: UsersService,
+  ) {}
 
-  async addCollaboration(playlistId, userId) {
+  async addCollaboration(playlistId: string, userId: string): Promise<string> {
     await this._usersService.getUserById(userId);
 
     const id = ''.concat('collaboration-', nanoid(16));
@@ -30,7 +30,7 @@ class CollaborationsService {
     return result.rows[0].id;
   }
 
-  async deleteCollaborationByPlaylistAndUserId(playlistId, userId) {
+  async deleteCollaborationByPlaylistAndUserId(playlistId: string, userId: string): Promise<void> {
     const query = {
       text: 'delete from collaborations where playlist_id = $1 and user_id = $2 returning id',
       values: [playlistId, userId],
@@ -43,7 +43,7 @@ class CollaborationsService {
     }
   }
 
-  async verifyCollaborator(playlistId, userId) {
+  async verifyCollaborator(playlistId: string, userId: string): Promise<void> {
     const query = {
       text: 'select * from collaborations where playlist_id = $1 and user_id = $2',
       values: [playlistId, userId],
@@ -57,4 +57,4 @@ class CollaborationsService {
   }
 }
 
-module.exports = CollaborationsService;
+export default CollaborationsService;

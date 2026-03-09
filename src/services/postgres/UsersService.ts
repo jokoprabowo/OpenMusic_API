@@ -1,18 +1,13 @@
-const { Pool } = require('pg');
-const { nanoid } = require('nanoid');
-const bcrypt = require('bcrypt');
-const InvariantError = require('../../exceptions/InvariantError');
-const NotFoundError = require('../../exceptions/NotFoundError');
-const AuthenticationError = require('../../exceptions/AuthenticationError');
+import { Pool } from 'pg';
+import { nanoid } from 'nanoid';
+import bcrypt from 'bcrypt';
+import { AuthenticationError, InvariantError, NotFoundError} from '../../exceptions';
 
 class UsersService {
-  constructor() {
-    this._pool = new Pool();
-  }
+  constructor(private readonly _pool: Pool) {}
 
-  async addUser({
-    username, password, fullname,
-  }) {
+  async addUser({ username, password, fullname }: { username: string, password: string, fullname: string }):
+  Promise<string> {
     await this.verifyNewUsername(username);
     const id = ''.concat('user-', nanoid(16));
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -33,7 +28,7 @@ class UsersService {
     return result.rows[0].id;
   }
 
-  async getUserById(userId) {
+  async getUserById(userId: string): Promise<void> {
     const query = {
       text: 'select * from users where id = $1',
       values: [userId],
@@ -45,7 +40,7 @@ class UsersService {
     }
   }
 
-  async verifyNewUsername(username) {
+  async verifyNewUsername(username: string): Promise<void> {
     const query = {
       text: 'select username from users where username = $1',
       values: [username],
@@ -58,7 +53,7 @@ class UsersService {
     }
   }
 
-  async verifyUserCredential(username, password) {
+  async verifyUserCredential(username: string, password: string): Promise<string> {
     const query = {
       text: 'select id, password from users where username = $1',
       values: [username],
@@ -82,4 +77,4 @@ class UsersService {
   }
 }
 
-module.exports = UsersService;
+export default UsersService;

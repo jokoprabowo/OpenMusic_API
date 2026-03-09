@@ -1,13 +1,11 @@
-const { nanoid } = require('nanoid');
-const { Pool } = require('pg');
-const InvariantError = require('../../exceptions/InvariantError');
+import { nanoid } from 'nanoid';
+import { Pool } from 'pg';
+import { InvariantError } from '../../exceptions';
 
 class ActivitiesService {
-  constructor() {
-    this._pool = new Pool();
-  }
+  constructor(private readonly _pool: Pool) {}
 
-  async addActivities(playlistId, songId, userId, action) {
+  async addActivities(playlistId: string, songId: string, userId: string, action: string): Promise<void> {
     const id = ''.concat('activity-', nanoid(16));
     const createdAt = new Date().toISOString();
     const updatedAt = createdAt;
@@ -24,7 +22,8 @@ class ActivitiesService {
     }
   }
 
-  async getActivitiesByPlaylistId(playlistId) {
+  async getActivitiesByPlaylistId(playlistId: string): Promise<{ username: string, title: string, action: string,
+    time: string }[]> {
     const query = {
       text: `select users.username, songs.title, activities.action, activities.created_at as time
       from activities
@@ -41,4 +40,4 @@ class ActivitiesService {
   }
 }
 
-module.exports = ActivitiesService;
+export default ActivitiesService;

@@ -1,17 +1,14 @@
-const { Pool } = require('pg');
-const { nanoid } = require('nanoid');
-const InvariantError = require('../../exceptions/InvariantError');
-const { mapDBtoSong, mapDBToSongs } = require('../../utils');
-const NotFoundError = require('../../exceptions/NotFoundError');
+import { Pool } from 'pg';
+import { nanoid } from 'nanoid';
+import { InvariantError, NotFoundError } from '../../exceptions';
+import { mapDBtoSong, mapDBtoSongs } from '../../utils';
 
 class SongsService {
-  constructor() {
-    this._pool = new Pool();
-  }
+  constructor(private readonly _pool: Pool) {}
 
-  async addSong({
-    title, year, genre, performer, duration = null, albumId = null,
-  }) {
+  async addSong({ title, year, genre, performer, duration, albumId } :
+    { title: string, year: string, genre: string, performer: string,
+      duration: number | null, albumId: string | null }): Promise<string> {
     const id = ''.concat('song-', nanoid(16));
     const createdAt = new Date().toISOString();
     const updatedAt = createdAt;
@@ -32,10 +29,12 @@ class SongsService {
     return result.rows[0].id;
   }
 
-  async getSongs({ title, performer }) {
+  async getSongs({ title, performer }: { title: string, performer: string }): Promise<{
+    id: string, title: string, performer: string,
+  }[]> {
     let query;
-    if (title != null) {
-      if (performer != null) {
+    if (title !== null && title !== undefined) {
+      if (performer !== null && performer !== undefined) {
         query = {
           text: 'select * from songs where title ~* $1 and performer ~* $2',
           values: [title, performer],
@@ -46,7 +45,7 @@ class SongsService {
           values: [title],
         };
       }
-    } else if (performer != null) {
+    } else if (performer !== null && performer !== undefined) {
       query = {
         text: 'select * from songs where performer ~* $1',
         values: [performer],
@@ -55,10 +54,10 @@ class SongsService {
       query = 'select * from songs';
     }
     const result = await this._pool.query(query);
-    return result.rows.map(mapDBToSongs);
+    return result.rows.map(mapDBtoSongs);
   }
 
-  async getSongsByPlaylistId(id) {
+  async getSongsByPlaylistId(id: string): Promise<{ id: string, title: string, performer: string }[]> {
     const query = {
       text: `select songs.id, songs.title, songs.performer from songs
       left join songs_on_playlist on songs.id = songs_on_playlist.song_id
@@ -75,7 +74,9 @@ class SongsService {
     return songs.rows;
   }
 
-  async getSongById(id) {
+  async getSongById(id: string): Promise<{
+    id: string, title: string, year: number, genre: string, performer: string, duration: number, albumId: string,
+  }> {
     const query = {
       text: 'select * from songs where id = $1',
       values: [id],
@@ -90,9 +91,11 @@ class SongsService {
     return result.rows.map(mapDBtoSong)[0];
   }
 
-  async editSongById(id, {
+  async editSongById(id: string, {
     title, year, genre, performer, duration = null, albumId = null,
-  }) {
+  } : {
+    title: string, year: number, genre: string, performer: string, duration: number | null, albumId: string | null,
+  }): Promise<void> {
     const updatedAt = new Date().toISOString();
 
     const query = {
@@ -108,7 +111,7 @@ class SongsService {
     }
   }
 
-  async deleteSongById(id) {
+  async deleteSongById(id: string): Promise<void> {
     const query = {
       text: 'delete from songs where id = $1 returning id',
       values: [id],
@@ -121,7 +124,7 @@ class SongsService {
     }
   }
 
-  async addSongIntoPlaylist(playlistId, songId) {
+  async addSongIntoPlaylist(playlistId: string, songId: string): Promise<string> {
     const id = ''.concat('songOnPlaylist-', nanoid(16));
     const createdAt = new Date().toISOString();
     const updatedAt = createdAt;
@@ -142,7 +145,7 @@ class SongsService {
     return result.rows[0].id;
   }
 
-  async deleteSongFromPlaylist(playlistId, songId) {
+  async deleteSongFromPlaylist(playlistId: string, songId: string): Promise<void> {
     const query = {
       text: 'delete from songs_on_playlist where playlist_id = $1 and song_id = $2 returning id',
       values: [playlistId, songId],
@@ -156,4 +159,4 @@ class SongsService {
   }
 }
 
-module.exports = SongsService;
+export default SongsService;

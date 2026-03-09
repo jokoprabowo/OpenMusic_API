@@ -1,12 +1,10 @@
-const { Pool } = require('pg');
-const InvariantError = require('../../exceptions/InvariantError');
+import { Pool } from 'pg';
+import { InvariantError } from '../../exceptions';
 
 class AuthenticationsService {
-  constructor() {
-    this._pool = new Pool();
-  }
+  constructor(private readonly _pool: Pool) {}
 
-  async addRefreshToken(token) {
+  async addRefreshToken(token: string): Promise<void> {
     const query = {
       text: 'insert into authentications values($1)',
       values: [token],
@@ -15,7 +13,7 @@ class AuthenticationsService {
     await this._pool.query(query);
   }
 
-  async verifyRefreshToken(token) {
+  async verifyRefreshToken(token: string): Promise<void> {
     const query = {
       text: 'select token from authentications where token = $1',
       values: [token],
@@ -28,7 +26,7 @@ class AuthenticationsService {
     }
   }
 
-  async deleteRefreshToken(token) {
+  async deleteRefreshToken(token: string): Promise<void> {
     const query = {
       text: 'delete from authentications where token = $1',
       values: [token],
@@ -38,4 +36,4 @@ class AuthenticationsService {
   }
 }
 
-module.exports = AuthenticationsService;
+export default AuthenticationsService;

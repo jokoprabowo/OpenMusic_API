@@ -1,16 +1,16 @@
-const { Pool } = require('pg');
-const { nanoid } = require('nanoid');
-const InvariantError = require('../../exceptions/InvariantError');
-const { mapDBtoAlbum, mapDBToSongs } = require('../../utils');
-const NotFoundError = require('../../exceptions/NotFoundError');
+import { nanoid } from 'nanoid';
+import { Pool } from 'pg';
+import CacheService from '../redis/CacheService';
+import { InvariantError, NotFoundError } from '../../exceptions';
+import { mapDBtoAlbum } from '../../utils'; 
 
 class AlbumsService {
-  constructor(cacheService) {
-    this._pool = new Pool();
-    this._cacheService = cacheService;
-  }
+  constructor(
+    private readonly _pool: Pool,
+    private readonly _cacheService: CacheService,
+  ) {}
 
-  async addAlbum({ name, year, cover = null }) {
+  async addAlbum(name: string, year: number, cover: string | null = null): Promise<string> {
     const id = ''.concat('album-', nanoid(16));
     const createdAt = new Date().toISOString();
     const updatedAt = createdAt;
@@ -29,7 +29,7 @@ class AlbumsService {
     return result.rows[0].id;
   }
 
-  async getAlbumById(id) {
+  async getAlbumById(id: string) {
     const query = {
       text: 'select * from albums where id = $1',
       values: [id],
@@ -49,16 +49,18 @@ class AlbumsService {
       throw new NotFoundError('Album tidak ditemukan!');
     }
 
-    if (!songs.rows.length) {
-      result.songs = songs.rows;
-    } else {
-      result.songs = songs.rows.map(mapDBToSongs);
-    }
+    result.songs = songs.rows;
+
+    // if (!songs.rows.length) {
+    //   result.songs = songs.rows;
+    // } else {
+    //   result.songs = songs.rows.map(mapDBToSongs);
+    // }
 
     return result;
   }
 
-  async editAlbumById(id, { name, year }) {
+  async editAlbumById(id: string, name: string, year: number): Promise<void> {
     const updatedAt = new Date().toISOString();
 
     const query = {
@@ -73,7 +75,7 @@ class AlbumsService {
     }
   }
 
-  async addAlbumCover(id, url) {
+  async addAlbumCover(id: string, url: string): Promise<void> {
     const updatedAt = new Date().toISOString();
 
     const query = {
@@ -88,7 +90,7 @@ class AlbumsService {
     }
   }
 
-  async deleteAlbumById(id) {
+  async deleteAlbumById(id: string): Promise<void> {
     const query = {
       text: 'delete from albums where id = $1 returning id',
       values: [id],
@@ -101,7 +103,7 @@ class AlbumsService {
     }
   }
 
-  async verifyAlbumLikeById(albumId, userId) {
+  async verifyAlbumLikeById(albumId: string, userId: string): Promise<void> {
     const query = {
       text: 'select * from album_likes where album_id = $1 and user_id = $2',
       values: [albumId, userId],
@@ -114,7 +116,7 @@ class AlbumsService {
     }
   }
 
-  async addLikeAlbumById(albumId, userId) {
+  async addLikeAlbumById(albumId: string, userId: string): Promise<string> {
     await this.getAlbumById(albumId);
 
     await this.verifyAlbumLikeById(albumId, userId);
@@ -139,7 +141,7 @@ class AlbumsService {
     return result.rows[0].id;
   }
 
-  async deleteLikeAlbumById(albumId, userId) {
+  async deleteLikeAlbumById(albumId: string, userId: string): Promise<void> {
     await this.getAlbumById(albumId);
 
     const query = {
@@ -156,31 +158,31 @@ class AlbumsService {
     }
   }
 
-  async getLikesAlbumById(albumId) {
-    try {
-      const result = await this._cacheService.get(`album_likes:${albumId}`);
+  async getLikesAlbumById(albumId: string): Promise<{ likes: number, source: string }> {
+    const cache = await this._cacheService.get(`album_likes:${albumId}`);
+    if (cache) {
       return {
-        likes: parseInt(result, 10),
+        likes: Number.parseInt(cache, 10),
         source: 'cache',
       };
-    } catch (error) {
-      const query = {
-        text: 'select * from album_likes where album_id = $1',
-        values: [albumId],
-      };
-
-      const result = await this._pool.query(query);
-
-      this._cacheService.set(`album_likes:${albumId}`, JSON.stringify(result.rows.length));
-
-      const likes = result.rows.length;
-
-      return {
-        likes,
-        source: 'database',
-      };
     }
+
+    const query = {
+      text: 'select * from album_likes where album_id = $1',
+      values: [albumId],
+    };
+
+    const result = await this._pool.query(query);
+
+    this._cacheService.set(`album_likes:${albumId}`, JSON.stringify(result.rows.length));
+
+    const likes = result.rows.length;
+
+    return {
+      likes,
+      source: 'database',
+    };
   }
 }
 
-module.exports = AlbumsService;
+export default AlbumsService;

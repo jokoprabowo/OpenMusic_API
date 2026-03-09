@@ -1,17 +1,16 @@
-const { Pool } = require('pg');
-const { nanoid } = require('nanoid');
-const InvariantError = require('../../exceptions/InvariantError');
-const NotFoundError = require('../../exceptions/NotFoundError');
-const AuthorizationError = require('../../exceptions/AuthorizationError');
+import { Pool } from 'pg';
+import { nanoid } from 'nanoid';
+import { AuthorizationError, InvariantError, NotFoundError } from '../../exceptions';
+import CollaborationsService from './CollaborationsService';
+import SongsService from './SongsService';
 
 class PlaylistsService {
-  constructor(collaborationsService, songService) {
-    this._pool = new Pool();
-    this._collaborationsService = collaborationsService;
-    this._songService = songService;
-  }
+  constructor(
+    private readonly _pool: Pool,
+    private readonly _collaborationsService: CollaborationsService,
+    private readonly _songsService: SongsService) {}
 
-  async addPlaylist(name, owner) {
+  async addPlaylist(name: string, owner: string): Promise<string> {
     const id = ''.concat('playlist-', nanoid(16));
     const createdAt = new Date().toISOString();
     const updatedAt = createdAt;
@@ -29,7 +28,7 @@ class PlaylistsService {
     return result.rows[0].id;
   }
 
-  async getPlaylistsByUserId(id) {
+  async getPlaylistsByUserId(id: string): Promise<{ id: string, name: string, username: string }[]> {
     const query = {
       text: `select playlists.id, playlists.name, users.username
       from playlists
@@ -44,7 +43,8 @@ class PlaylistsService {
     return result.rows;
   }
 
-  async getPlaylistById(playlistId, owner) {
+  async getPlaylistById(playlistId: string, owner: string): Promise<{ id: string, name: string, username: string,
+    songs: { id: string, title: string, performer: string }[] }> {
     await this.verifyPlaylistAccess(playlistId, owner);
 
     const query = {
@@ -64,24 +64,24 @@ class PlaylistsService {
     return result.rows[0];
   }
 
-  async getSongsByPlaylistId(playlistId) {
+  async getSongsByPlaylistId(playlistId: string): Promise<{ id: string, name: string }[]> {
     const query = {
       text: 'select id, name from playlists where id = $1',
       values: [playlistId],
     };
 
     const result = await this._pool.query(query);
-    const results = await this._songService.getSongsByPlaylistId(playlistId);
+    const results = await this._songsService.getSongsByPlaylistId(playlistId);
 
     const playlist = result.rows[0];
-    const songs = results.rows;
+    const songs = results;
 
     playlist.songs = songs;
 
     return playlist;
   }
 
-  async verifyPlaylistOwner(playlistId, owner) {
+  async verifyPlaylistOwner(playlistId: string, owner: string): Promise<void> {
     const query = {
       text: 'select * from playlists where id = $1',
       values: [playlistId],
@@ -100,7 +100,7 @@ class PlaylistsService {
     }
   }
 
-  async deletePlaylistById(playlistId, owner) {
+  async deletePlaylistById(playlistId: string, owner: string): Promise<void> {
     await this.verifyPlaylistOwner(playlistId, owner);
 
     const query = {
@@ -115,7 +115,7 @@ class PlaylistsService {
     }
   }
 
-  async verifyPlaylistAccess(playlistId, userId) {
+  async verifyPlaylistAccess(playlistId: string, userId: string): Promise<void> {
     try {
       await this.verifyPlaylistOwner(playlistId, userId);
     } catch (error) {
@@ -131,4 +131,4 @@ class PlaylistsService {
   }
 }
 
-module.exports = PlaylistsService;
+export default PlaylistsService;
