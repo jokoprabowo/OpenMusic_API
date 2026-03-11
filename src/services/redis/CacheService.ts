@@ -1,36 +1,20 @@
 import redis from 'redis';
 
 class CacheService {
-  constructor(private readonly _client: redis.RedisClientType) {
-    this._client = redis.createClient({
-      socket: {
-        host: process.env.REDIS_SERVER,
-      },
-    });
+  constructor(private readonly _client: redis.RedisClientType) {}
 
-    this._client.on('error', (error) => {
-      console.error(error);
-    });
-
-    this._client.connect();
-  }
-
-  async set(key: string, value: string, expirationInSecond = 1800) {
+  async set(key: string, value: string, expirationInSecond = 1800): Promise<void> {
     await this._client.set(key, value, {
       EX: expirationInSecond,
     });
   }
 
-  async get(key: string) {
-    const result = await this._client.get(key);
-
-    if (result === null) throw new Error('Cache tidak ditemukan');
-
-    return result;
+  async get(key: string): Promise<string | null> {
+    return await this._client.get(key);
   }
 
-  delete(key: string) {
-    return this._client.del(key);
+  async delete(key: string): Promise<number> {
+    return await this._client.del(key);
   }
 }
 
