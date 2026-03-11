@@ -1,15 +1,13 @@
-const fs = require('fs');
+import fs from 'fs';
 
 class StorageService {
-  constructor(folder) {
-    this._folder = folder;
-
-    if (!fs.existsSync(folder)) {
-      fs.mkdirSync(folder, { recursive: true });
+  constructor(private _folder: string) {
+    if (!fs.existsSync(this._folder)) {
+      fs.mkdirSync(this._folder, { recursive: true });
     }
   }
 
-  writeFile(file, meta) {
+  writeFile(file: NodeJS.ReadableStream, meta: { filename: string }): Promise<string> {
     const filename = +new Date() + meta.filename;
     const path = `${this._folder}/${filename}`;
 
@@ -23,4 +21,4 @@ class StorageService {
   }
 }
 
-module.exports = StorageService;
+export default StorageService;
