@@ -1,6 +1,6 @@
-exports.shorthands = undefined;
+import { MigrationBuilder } from 'node-pg-migrate';
 
-exports.up = (pgm) => {
+export async function up(pgm: MigrationBuilder): Promise<void> {
   pgm.createTable('users', {
     id: {
       type: 'VARCHAR(50)',
@@ -30,6 +30,6 @@ exports.up = (pgm) => {
   });
 };
 
-exports.down = (pgm) => {
+export async function down(pgm: MigrationBuilder): Promise<void> {
   pgm.dropTable('users');
 };

@@ -1,6 +1,6 @@
-exports.shorthands = undefined;
+import { MigrationBuilder } from 'node-pg-migrate';
 
-exports.up = (pgm) => {
+export async function up(pgm: MigrationBuilder): Promise<void> {
   pgm.createTable('activities', {
     id: {
       type: 'VARCHAR(50)',
@@ -57,7 +57,7 @@ exports.up = (pgm) => {
   });
 };
 
-exports.down = (pgm) => {
+export async function down(pgm: MigrationBuilder): Promise<void> {
   pgm.dropConstraint('activities', 'fk_activities.playlist_id_playlists.id');
 
   pgm.dropConstraint('activities', 'fk_activities.song_id_songs.id');

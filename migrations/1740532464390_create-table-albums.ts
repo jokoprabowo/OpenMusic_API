@@ -1,4 +1,6 @@
-exports.up = (pgm) => {
+import { MigrationBuilder } from 'node-pg-migrate';
+
+export async function up(pgm: MigrationBuilder): Promise<void> {
   pgm.createTable('albums', {
     id: {
       type: 'VARCHAR(50)',
@@ -26,6 +28,6 @@ exports.up = (pgm) => {
   });
 };
 
-exports.down = (pgm) => {
+export async function down(pgm: MigrationBuilder): Promise<void> {
   pgm.dropTable('albums');
 };
