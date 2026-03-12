@@ -1,4 +1,4 @@
-import { InvariantError } from '../../exceptions';
+import { ClientError } from '../../exceptions';
 import {
   PlaylistPayloadSchema,
   SongOnPlaylistPayloadSchema,
@@ -8,13 +8,13 @@ export const PlaylistsValidator = {
   validatePlaylistPayload: (payload: unknown) => {
     const validationResult = PlaylistPayloadSchema.validate(payload);
     if (validationResult.error) {
-      throw new InvariantError(validationResult.error.message);
+      throw new ClientError(validationResult.error.message);
     }
   },
   validateSongOnPlaylistPayload: (payload: unknown) => {
     const validationResult = SongOnPlaylistPayloadSchema.validate(payload);
     if (validationResult.error) {
-      throw new InvariantError(validationResult.error.message);
+      throw new ClientError(validationResult.error.message);
     }
   },
 };

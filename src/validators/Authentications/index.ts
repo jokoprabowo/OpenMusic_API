@@ -1,4 +1,4 @@
-import { InvariantError } from '../../exceptions';
+import { ClientError } from '../../exceptions';
 import {
   PostAuthenticationPayloadSchema,
   PutAuthenticationPayloadSchema,
@@ -9,19 +9,19 @@ export const AuthenticationsValidator = {
   validatePostAuthenticationPayload: (payload: unknown) => {
     const validationResult = PostAuthenticationPayloadSchema.validate(payload);
     if (validationResult.error) {
-      throw new InvariantError(validationResult.error.message);
+      throw new ClientError(validationResult.error.message);
     }
   },
   validatePutAuthenticationPayload: (payload: unknown) => {
     const validationResult = PutAuthenticationPayloadSchema.validate(payload);
     if (validationResult.error) {
-      throw new InvariantError(validationResult.error.message);
+      throw new ClientError(validationResult.error.message);
     }
   },
   validateDeleteAuthenticationPayload: (payload: unknown) => {
     const validationResult = DeleteAuthenticationPayloadSchema.validate(payload);
     if (validationResult.error) {
-      throw new InvariantError(validationResult.error.message);
+      throw new ClientError(validationResult.error.message);
     }
   },
 };
