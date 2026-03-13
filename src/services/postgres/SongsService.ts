@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 import { nanoid } from 'nanoid';
-import { InvariantError, NotFoundError } from '../../exceptions';
+import { ClientError, NotFoundError } from '../../exceptions';
 import { mapDBtoSong, mapDBtoSongs } from '../../utils';
 
 class SongsService {
@@ -23,7 +23,7 @@ class SongsService {
     const result = await this._pool.query(query);
 
     if (!result.rows[0].id) {
-      throw new InvariantError('Lagu gagal ditambahkan!');
+      throw new ClientError('Lagu gagal ditambahkan!');
     }
 
     return result.rows[0].id;

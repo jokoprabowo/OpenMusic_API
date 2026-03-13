@@ -1,5 +1,5 @@
 import { Pool } from 'pg';
-import { InvariantError } from '../../exceptions';
+import { ClientError } from '../../exceptions';
 
 class AuthenticationsService {
   constructor(private readonly _pool: Pool) {}
@@ -22,7 +22,7 @@ class AuthenticationsService {
     const result = await this._pool.query(query);
 
     if (!result.rows.length) {
-      throw new InvariantError('Refresh token tidak valid!');
+      throw new ClientError('Refresh token tidak valid!');
     }
   }
 

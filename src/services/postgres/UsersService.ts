@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 import { nanoid } from 'nanoid';
 import bcrypt from 'bcrypt';
-import { AuthenticationError, InvariantError, NotFoundError} from '../../exceptions';
+import { AuthenticationError, ClientError, NotFoundError} from '../../exceptions';
 
 class UsersService {
   constructor(private readonly _pool: Pool) {}
@@ -22,7 +22,7 @@ class UsersService {
     const result = await this._pool.query(query);
 
     if (!result.rows.length) {
-      throw new InvariantError('Pengguna gagal ditambahkan!');
+      throw new ClientError('Pengguna gagal ditambahkan!');
     }
 
     return result.rows[0].id;
@@ -49,7 +49,7 @@ class UsersService {
     const result = await this._pool.query(query);
 
     if (result.rows.length > 0) {
-      throw new InvariantError('Gagal menambahkan pengguna. Username sudah digunakan.');
+      throw new ClientError('Gagal menambahkan pengguna. Username sudah digunakan.');
     }
   }
 

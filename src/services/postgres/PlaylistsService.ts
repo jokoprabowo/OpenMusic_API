@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 import { nanoid } from 'nanoid';
-import { AuthorizationError, InvariantError, NotFoundError } from '../../exceptions';
+import { AuthorizationError, ClientError, NotFoundError } from '../../exceptions';
 import CollaborationsService from './CollaborationsService';
 import SongsService from './SongsService';
 
@@ -22,7 +22,7 @@ class PlaylistsService {
     const result = await this._pool.query(query);
 
     if (!result.rows.length) {
-      throw new InvariantError('Playlist gagal ditambahkan!');
+      throw new ClientError('Playlist gagal ditambahkan!');
     }
 
     return result.rows[0].id;

@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid';
 import { Pool } from 'pg';
-import { InvariantError, NotFoundError } from '../../exceptions';
+import { ClientError, NotFoundError } from '../../exceptions';
 import UsersService from './UsersService';
 
 class CollaborationsService {
@@ -52,7 +52,7 @@ class CollaborationsService {
     const result = await this._pool.query(query);
 
     if (!result.rows.length) {
-      throw new InvariantError('Kolaborasi gagal diverifikasi!');
+      throw new ClientError('Kolaborasi gagal diverifikasi!');
     }
   }
 }

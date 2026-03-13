@@ -1,7 +1,7 @@
 import { nanoid } from 'nanoid';
 import { Pool } from 'pg';
 import CacheService from '../redis/CacheService';
-import { InvariantError, NotFoundError } from '../../exceptions';
+import { ClientError, NotFoundError } from '../../exceptions';
 import { mapDBtoAlbum } from '../../utils'; 
 
 class AlbumsService {
@@ -23,7 +23,7 @@ class AlbumsService {
     const result = await this._pool.query(query);
 
     if (!result.rows[0].id) {
-      throw new InvariantError('Album gagal ditambahkan!');
+      throw new ClientError('Album gagal ditambahkan!');
     }
 
     return result.rows[0].id;
@@ -112,7 +112,7 @@ class AlbumsService {
     const result = await this._pool.query(query);
 
     if (result.rows.length) {
-      throw new InvariantError('Like gagal ditambahkan. Id sudah ada!');
+      throw new ClientError('Like gagal ditambahkan. Id sudah ada!');
     }
   }
 
@@ -133,7 +133,7 @@ class AlbumsService {
     const result = await this._pool.query(query);
 
     if (!result.rows.length) {
-      throw new InvariantError('Like gagal ditambahkan!');
+      throw new ClientError('Like gagal ditambahkan!');
     }
 
     this._cacheService.delete(`album_likes:${albumId}`);

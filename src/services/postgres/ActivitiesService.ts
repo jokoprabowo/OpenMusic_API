@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid';
 import { Pool } from 'pg';
-import { InvariantError } from '../../exceptions';
+import { ClientError } from '../../exceptions';
 
 class ActivitiesService {
   constructor(private readonly _pool: Pool) {}
@@ -18,7 +18,7 @@ class ActivitiesService {
     const result = await this._pool.query(query);
 
     if (!result.rows.length) {
-      throw new InvariantError('Aktivitas gagal ditambahkan!');
+      throw new ClientError('Aktivitas gagal ditambahkan!');
     }
   }
 
