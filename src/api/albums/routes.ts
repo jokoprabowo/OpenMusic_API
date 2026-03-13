@@ -1,6 +1,16 @@
-const path = require('path');
+import { ServerRoute } from '@hapi/hapi';
+import { pool, redisClient } from '../../config/database';
+import path from 'node:path';
+import AlbumsHandler from './handler';
+import { AlbumsService, CacheService, StorageService } from  '../../services';
+import { AlbumsValidator } from '../../validators';
 
-const routes = (handler) => [
+const cacheService = new CacheService(redisClient);
+const albumsService = new AlbumsService(pool, cacheService);
+const storageService = new StorageService(path.resolve(__dirname, 'file/images'));
+const handler = new AlbumsHandler(albumsService, storageService, AlbumsValidator);
+
+export const routes: ServerRoute[] = [
   {
     method: 'POST',
     path: '/albums',
@@ -65,5 +75,3 @@ const routes = (handler) => [
     handler: handler.getLikesAlbumByIdHandler,
   },
 ];
-
-module.exports = routes;
