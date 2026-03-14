@@ -1,4 +1,4 @@
-import { MigrationBuilder } from 'node-pg-migrate';
+import type { MigrationBuilder } from 'node-pg-migrate';
 
 export async function up(pgm: MigrationBuilder): Promise<void> {
   pgm.createTable('songs', {
@@ -42,7 +42,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
     foreignKeys: {
       columns: 'album_id',
       references: 'albums(id)',
-      onDelete: 'cascade',
+      onDelete: 'CASCADE',
     },
   });
 };
