@@ -1,4 +1,13 @@
-const routes = (handler) => [
+import { ServerRoute } from '@hapi/hapi';
+import { pool } from '../../config/database';
+import SongsHandler from './handler';
+import { SongsService } from '../../services';
+import { SongsValidator } from '../../validators';
+
+const songsService = new SongsService(pool);
+const handler = new SongsHandler(songsService, SongsValidator);
+
+export const routes: ServerRoute[] = [
   {
     method: 'POST',
     path: '/songs',
@@ -25,5 +34,3 @@ const routes = (handler) => [
     handler: handler.deleteSongByIdHandler,
   },
 ];
-
-module.exports = routes;
