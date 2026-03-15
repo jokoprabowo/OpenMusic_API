@@ -1,4 +1,17 @@
-const routes = (handler) => [
+import { ServerRoute } from '@hapi/hapi';
+import { pool } from '../../config/database';
+import PlaylistsHandler from './handler';
+import { ActivitiesService, CollaborationsService, PlaylistsService, SongsService, UsersService } from '../../services';
+import { PlaylistsValidator } from '../../validators';
+
+const usersService = new UsersService(pool);
+const activitiesService = new ActivitiesService(pool);
+const collaborationsService = new CollaborationsService(pool, usersService);
+const songsService = new SongsService(pool);
+const playlistsService = new PlaylistsService(pool, collaborationsService, songsService);
+const handler = new PlaylistsHandler(activitiesService, playlistsService, songsService, PlaylistsValidator);
+
+export const routes: ServerRoute[] = [
   {
     method: 'POST',
     path: '/playlists',
@@ -56,5 +69,3 @@ const routes = (handler) => [
     },
   },
 ];
-
-module.exports = routes;
