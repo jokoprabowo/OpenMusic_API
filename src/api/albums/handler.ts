@@ -170,6 +170,14 @@ class AlbumsHandler {
 
       return response;
     } catch (error) {
+      if (error instanceof AppError) {
+        const response = h.response({
+          status: 'fail',
+          message: error.message,
+        }).code(error.statusCode);
+        return response;
+      }
+      
       const response = h.response({
         status: 'error',
         message: 'Maaf, terjadi kegagalan pada server kami.',
