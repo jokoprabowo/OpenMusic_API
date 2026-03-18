@@ -4,9 +4,13 @@
   "main": "index.js",
   "scripts": {
     "lint": "eslint src",
-    "start": "node src/server.js",
-    "start:dev": "nodemon src/server.js",
-    "migrate": "node-pg-migrate"
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "dev": "nodemon",
+    "migrate": "node-pg-migrate -j ts",
+    "migrate:up": "node-pg-migrate up",
+    "migrate:down": "node-pg-migrate down 9",
+    "test": "npx newman run \"postman/Open Music API V3 Test.postman_collection.json\" -e \"postman/OpenMusic API Test.postman_environment.json\""
   },
   "keywords": [
     "Music",
@@ -18,11 +22,17 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
+    "@types/amqplib": "^0.10.8",
+    "@types/bcrypt": "^6.0.0",
+    "@types/pg": "^8.18.0",
+    "@types/redis": "^4.0.10",
     "eslint": "^8.57.1",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-plugin-import": "^2.31.0",
     "eslint-plugin-json": "^4.0.1",
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   },
   "dependencies": {
     "@hapi/hapi": "^21.3.12",
