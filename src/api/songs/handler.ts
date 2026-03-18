@@ -52,7 +52,7 @@ class SongsHandler {
 
   async getSongsHandler(request: Request, h: ResponseToolkit): Promise<ResponseObject> {
     try {
-      const { title, performer } = request.query;
+      const { title, performer } = request.query as { title: string, performer: string };
       const songs = await this._service.getSongs({ title, performer });
       const response = h.response({
         status: 'success',
