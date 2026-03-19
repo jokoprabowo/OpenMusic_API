@@ -10,7 +10,7 @@
     "migrate": "node-pg-migrate -j ts",
     "migrate:up": "node-pg-migrate up",
     "migrate:down": "node-pg-migrate down 9",
-    "test": "npx newman run \"postman/Open Music API V3 Test.postman_collection.json\" -e \"postman/OpenMusic API Test.postman_environment.json\""
+    "test": "newman run \"postman/Open Music API V3 Test.postman_collection.json\" -e \"postman/OpenMusic API Test.postman_environment.json\""
   },
   "keywords": [
     "Music",
@@ -25,26 +25,24 @@
     "@types/amqplib": "^0.10.8",
     "@types/bcrypt": "^6.0.0",
     "@types/pg": "^8.18.0",
-    "@types/redis": "^4.0.10",
-    "eslint": "^8.57.1",
-    "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-plugin-import": "^2.31.0",
+    "@types/redis": "^4.0.11",
+    "eslint": "^10.0.3",
     "eslint-plugin-json": "^4.0.1",
-    "nodemon": "^3.1.9",
+    "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@hapi/hapi": "^21.3.12",
+    "@hapi/hapi": "^21.4.7",
     "@hapi/inert": "^7.1.0",
-    "@hapi/jwt": "^3.2.0",
-    "amqplib": "^0.10.5",
-    "bcrypt": "^5.1.1",
-    "dotenv": "^16.4.7",
-    "joi": "^17.13.3",
-    "nanoid": "^3.3.8",
-    "node-pg-migrate": "^7.9.1",
-    "pg": "^8.13.3",
-    "redis": "^4.7.0"
+    "@hapi/jwt": "^3.2.3",
+    "amqplib": "^0.10.9",
+    "bcrypt": "^6.0.0",
+    "dotenv": "^17.3.1",
+    "joi": "^18.0.2",
+    "nanoid": "^5.1.7",
+    "node-pg-migrate": "^8.0.4",
+    "pg": "^8.20.0",
+    "redis": "^5.11.0"
   }
 }
