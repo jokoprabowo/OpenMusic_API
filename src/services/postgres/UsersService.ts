@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 import { nanoid } from 'nanoid';
 import bcrypt from 'bcrypt';
-import { AuthenticationError, ClientError, NotFoundError} from '../../exceptions';
+import { AuthenticationError, ClientError, NotFoundError } from '../../exceptions';
 
 class UsersService {
   constructor(private readonly _pool: Pool) {}

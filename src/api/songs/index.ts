@@ -1,4 +1,4 @@
-import { Server, Plugin } from '@hapi/hapi'
+import { Server, Plugin } from '@hapi/hapi';
 import { routes } from './routes';
 
 const songsPlugin: Plugin<void> = {

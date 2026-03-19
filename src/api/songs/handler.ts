@@ -60,7 +60,7 @@ class SongsHandler {
         data: {
           songs,
         },
-      })
+      });
       return response; 
     } catch (error) {
       if (error instanceof AppError) {

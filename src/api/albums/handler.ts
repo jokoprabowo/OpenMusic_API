@@ -95,7 +95,7 @@ class AlbumsHandler {
     try {
       this._validator.validateAlbumPayload(request.payload);
       const { id } = request.params;
-      const { name, year } = request.payload as { name: string, year: number }
+      const { name, year } = request.payload as { name: string, year: number };
       await this._albumsService.editAlbumById(id, name, year);
 
       const response = h.response({

@@ -58,7 +58,7 @@ class AuthenticationsHandler {
 
   async putAuthenticationHandler(request: Request, h: ResponseToolkit): Promise<ResponseObject> {
     try {
-        this._validator.validatePutAuthenticationPayload(request.payload);
+      this._validator.validatePutAuthenticationPayload(request.payload);
 
       const { refreshToken } = request.payload as { refreshToken: string };
       await this._authenticationsService.verifyRefreshToken(refreshToken);

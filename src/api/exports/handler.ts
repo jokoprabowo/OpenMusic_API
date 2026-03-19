@@ -14,27 +14,27 @@ class ExportsHandler {
 
   async postExportPlaylistHandler(request: Request, h: ResponseToolkit): Promise<ResponseObject> {
     try {
-    this._validator.validateExportPlaylistPayload(request.payload);
-    const { targetEmail } = request.payload as { targetEmail: string };
-    const { id: credentialId } = request.auth.credentials as { id: string };
-    const { id: playlistId } = request.params as { id: string };
+      this._validator.validateExportPlaylistPayload(request.payload);
+      const { targetEmail } = request.payload as { targetEmail: string };
+      const { id: credentialId } = request.auth.credentials as { id: string };
+      const { id: playlistId } = request.params as { id: string };
 
-    await this._playlistsService.verifyPlaylistOwner(
-      playlistId,
-      credentialId,
-    );
+      await this._playlistsService.verifyPlaylistOwner(
+        playlistId,
+        credentialId,
+      );
 
-    const message = {
-      playlistId,
-      targetEmail,
-    };
+      const message = {
+        playlistId,
+        targetEmail,
+      };
 
-    await this._producerService.sendMessage('export:playlist', JSON.stringify(message));
+      await this._producerService.sendMessage('export:playlist', JSON.stringify(message));
 
-    return h.response({
-      status: 'success',
-      message: 'Permintaan Anda sedang kami proses',
-    }).code(201);
+      return h.response({
+        status: 'success',
+        message: 'Permintaan Anda sedang kami proses',
+      }).code(201);
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({

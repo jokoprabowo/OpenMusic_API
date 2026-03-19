@@ -49,24 +49,24 @@ const init = async () => {
   ]);
 
   server.auth.strategy('openmusic_jwt', 'jwt', {
-  keys: process.env.ACCESS_TOKEN_KEY,
-  verify: {
-    aud: false,
-    iss: false,
-    sub: false,
-    maxAgeSec: Number(process.env.ACCESS_TOKEN_AGE),
-  },
-  validate: async (artifacts: JwtArtifacts) => {
-    const payload = artifacts.decoded.payload;
+    keys: process.env.ACCESS_TOKEN_KEY,
+    verify: {
+      aud: false,
+      iss: false,
+      sub: false,
+      maxAgeSec: Number(process.env.ACCESS_TOKEN_AGE),
+    },
+    validate: async (artifacts: JwtArtifacts) => {
+      const payload = artifacts.decoded.payload;
 
-    return {
-      isValid: true,
-      credentials: {
-        id: payload.id,
-      },
-    };
-  },
-});
+      return {
+        isValid: true,
+        credentials: {
+          id: payload.id,
+        },
+      };
+    },
+  });
 
   await server.register([
     {
@@ -93,19 +93,19 @@ const init = async () => {
   ]);
 
   server.ext('onPreResponse', (request: Request, h: ResponseToolkit) => {
-  const { response } = request;
+    const { response } = request;
 
-  if (response instanceof AppError) {
-    return h
-      .response({
-        status: response.status,
-        message: response.message,
-      })
-      .code(response.statusCode);
-  }
+    if (response instanceof AppError) {
+      return h
+        .response({
+          status: response.status,
+          message: response.message,
+        })
+        .code(response.statusCode);
+    }
 
-  return h.continue;
-});
+    return h.continue;
+  });
 
   await server.start();
   console.log(`Server running on ${server.info.uri}`);
