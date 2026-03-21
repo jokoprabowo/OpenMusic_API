@@ -4,12 +4,12 @@
   "main": "index.js",
   "scripts": {
     "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "clean": "rm -rf dist",
     "build": "tsc -p tsconfig.json",
-    "start": "node dist/server.js",
-    "dev": "nodemon",
+    "start": "cross-env NODE_ENV=production node dist/server.js",
+    "dev": "cross-env NODE_ENV=development npx nodemon",
     "migrate": "node-pg-migrate -j ts",
-    "migrate:up": "node-pg-migrate up",
-    "migrate:down": "node-pg-migrate down 9",
     "test": "newman run \"postman/Open Music API V3 Test.postman_collection.json\" -e \"postman/OpenMusic API Test.postman_environment.json\""
   },
   "keywords": [
@@ -40,6 +40,7 @@
     "@hapi/jwt": "^3.2.3",
     "amqplib": "^0.10.9",
     "bcrypt": "^6.0.0",
+    "cross-env": "^10.1.0",
     "dotenv": "^17.3.1",
     "joi": "^18.0.2",
     "nanoid": "^5.1.7",
