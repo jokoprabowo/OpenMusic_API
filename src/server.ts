@@ -3,6 +3,7 @@ import Inert from '@hapi/inert';
 import Jwt from '@hapi/jwt';
 import dotenv from 'dotenv';
 import { redisClient } from './config/database';
+import { config } from './config';
 import {
   albumsPlugin,
   authenticationsPlugin,
@@ -30,8 +31,8 @@ const init = async () => {
   await redisClient.connect();
   
   const server = Hapi.server({
-    port: process.env.PORT,
-    host: process.env.HOST,
+    port: config.PORT,
+    host: config.HOST,
     routes: {
       cors: {
         origin: ['*'],
@@ -49,12 +50,12 @@ const init = async () => {
   ]);
 
   server.auth.strategy('openmusic_jwt', 'jwt', {
-    keys: process.env.ACCESS_TOKEN_KEY,
+    keys: config.ACCESS_TOKEN_KEY,
     verify: {
       aud: false,
       iss: false,
       sub: false,
-      maxAgeSec: Number(process.env.ACCESS_TOKEN_AGE),
+      maxAgeSec: Number(config.ACCESS_TOKEN_AGE),
     },
     validate: async (artifacts: JwtArtifacts) => {
       const payload = artifacts.decoded.payload;
