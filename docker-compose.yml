@@ -1,0 +1,61 @@
+services:
+  api:
+    build: .
+    container_name: openMusicApi
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://postgres:password@db:5432/openmusic
+    depends_on:
+      - db
+      - redis
+      - rabbitmq
+    env_file:
+      - .env.production
+    command: sh -c "sleep 5 && ./wait-for-it.sh db:5432 -- ./wait-for-it.sh rabbitmq:5672 -- npm run migrate up && npm run start"
+    ports:
+      - 5000:5000
+    networks:
+      - backend
+  db:
+    image: postgres:14
+    container_name: openMusicDb
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: openmusic
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - backend
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redis_data:
