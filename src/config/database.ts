@@ -6,8 +6,12 @@ import { config } from '.';
 export const pool = new Pool();
 
 export const mongoDb = async () => {
-  await mongoose.connect(config.MONGODB_URL!)
-    .catch((error) => console.error('An error occurred', error));
+  try {
+    await mongoose.connect(config.MONGODB_URL as string);
+  } catch (error) {
+    console.error('An error occurred', error);
+    process.exit(1);
+  }
 };
 
 export const redisClient: RedisClientType = createClient({
