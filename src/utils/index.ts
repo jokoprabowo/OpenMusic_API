@@ -57,3 +57,5 @@ export const mapDBtoSong = ({
   duration,
   albumId: album_id,
 });
+
+export { encryptInput, checkInput } from './encrypt';
