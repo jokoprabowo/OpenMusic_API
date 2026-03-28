@@ -5,3 +5,4 @@ export { default as exportsPlugin } from './exports';
 export { default as playlistsPlugin } from './playlists';
 export { default as songsPlugin } from './songs';
 export { default as usersPlugin } from './users';
+export { default as historiesPlugin } from './histories';
