@@ -2,13 +2,14 @@ import Hapi, { Request, ResponseToolkit } from '@hapi/hapi';
 import Inert from '@hapi/inert';
 import Jwt from '@hapi/jwt';
 import dotenv from 'dotenv';
-import { redisClient } from './config/database';
+import {  mongoDb, redisClient } from './config/database';
 import { config } from './config';
 import {
   albumsPlugin,
   authenticationsPlugin,
   collaborationsPlugin,
   exportsPlugin,
+  historiesPlugin,
   playlistsPlugin,
   songsPlugin,
   usersPlugin,
@@ -28,7 +29,12 @@ type JwtArtifacts = {
 };
 
 const init = async () => {
-  await redisClient.connect();
+  await redisClient.connect().catch((error) => {
+    console.error('An error occurred', error);
+    process.exit(1);
+  });
+
+  mongoDb();
   
   const server = Hapi.server({
     port: config.PORT,
@@ -74,22 +80,25 @@ const init = async () => {
       plugin: albumsPlugin,
     },
     {
-      plugin: songsPlugin,
-    },
-    {
-      plugin: usersPlugin,
-    },
-    {
       plugin: authenticationsPlugin,
-    },
-    {
-      plugin: playlistsPlugin,
     },
     {
       plugin: collaborationsPlugin,
     },
     {
       plugin: exportsPlugin,
+    },
+    {
+      plugin: historiesPlugin,
+    },
+    {
+      plugin: playlistsPlugin,
+    },
+    {
+      plugin: songsPlugin,
+    },
+    {
+      plugin: usersPlugin,
     },
   ]);
 
