@@ -1,5 +1,5 @@
 import { Request, ResponseToolkit, ResponseObject } from '@hapi/hapi';
-import { AppError } from '../../exceptions';
+import { AppError, ClientError } from '../../exceptions';
 import { AuthenticationsService, UsersService } from '../../services';
 import { TokenManager } from '../../tokenize/TokenManager';
 import { AuthenticationsValidator } from '../../validators';
@@ -20,13 +20,12 @@ class AuthenticationsHandler {
     try {
       this._validator.validatePostAuthenticationPayload(request.payload);
 
-      const { username, password } = request.payload as { username: string, password: string };
+      const { username, password, deviceInfo, ipAddress } = request.payload as 
+      { username: string, password: string, deviceInfo: string, ipAddress: string };
       const id = await this._usersService.verifyUserCredential(username, password);
 
       const accessToken = this._tokenManager.generateAccessToken({ id });
-      const refreshToken = this._tokenManager.generateRefreshToken({ id });
-
-      await this._authenticationsService.addRefreshToken(refreshToken);
+      const refreshToken = await this._authenticationsService.addRefreshToken(id, deviceInfo, ipAddress);
 
       const response = h.response({
         status: 'success',
@@ -61,8 +60,13 @@ class AuthenticationsHandler {
       this._validator.validatePutAuthenticationPayload(request.payload);
 
       const { refreshToken } = request.payload as { refreshToken: string };
-      await this._authenticationsService.verifyRefreshToken(refreshToken);
-      const { id } = this._tokenManager.verifyRefreshToken(refreshToken);
+      const [selector, token] = refreshToken.split('.');
+      const id = await this._authenticationsService.findUserIdBySelector(selector);
+      const verified = await this._authenticationsService.verifyRefreshToken(selector, token);
+      if(verified) {
+        await this._authenticationsService.revokeAllRefreshToken(id);
+        throw new ClientError('Refresh token invalid, harap login kembali!');
+      }
       const accessToken = this._tokenManager.generateAccessToken({ id });
 
       const response = h.response({
@@ -97,8 +101,9 @@ class AuthenticationsHandler {
       this._validator.validateDeleteAuthenticationPayload(request.payload);
 
       const { refreshToken } = request.payload as { refreshToken: string };
-      await this._authenticationsService.verifyRefreshToken(refreshToken);
-      await this._authenticationsService.deleteRefreshToken(refreshToken);
+      const [selector, token] = refreshToken.split('.');
+      await this._authenticationsService.verifyRefreshToken(selector, token);
+      await this._authenticationsService.revokeRefreshToken(selector);
 
       const response = h.response({
         status: 'success',
