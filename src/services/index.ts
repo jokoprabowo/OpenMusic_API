@@ -1,4 +1,8 @@
 export {
+  PlayHistoryService,
+  SearchHistoryService,
+} from './mongodb';
+export {
   ActivitiesService,
   AlbumsService,
   AuthenticationsService,

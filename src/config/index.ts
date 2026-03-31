@@ -22,6 +22,7 @@ export const config = {
   PGPASSWORD: process.env.PGPASSWORD,
   PGDATABASE: process.env.PGDATABASE,
   PGPORT: process.env.PGPORT,
+  MONGODB_URL: process.env.MONGODB_URL,
   ACCESS_TOKEN_KEY: process.env.ACCESS_TOKEN_KEY,
   REFRESH_TOKEN_KEY: process.env.REFRESH_TOKEN_KEY,
   ACCESS_TOKEN_AGE: process.env.ACCESS_TOKEN_AGE,
