@@ -32,7 +32,7 @@ export const routes: ServerRoute[] = [
           username: Joi.string().required().example('jprabowo'),
           password: Joi.string().required().example('secret'),
           fullname: Joi.string().required().example('Joko Prabowo'),
-        }),
+        }).label('CreateUserPayloadSchema'),
       },
     },
   },
