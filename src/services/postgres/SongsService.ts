@@ -29,7 +29,7 @@ class SongsService {
     return result.rows[0].id;
   }
 
-  async getSongs({ title, performer }: { title: string, performer: string }): Promise<{
+  async getSongs({ title, performer }: { title: string | null, performer: string | null }): Promise<{
     id: string, title: string, performer: string,
   }[]> {
     let query;
