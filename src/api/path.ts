@@ -1,14 +1,14 @@
 import Joi from 'joi';
 
 export function pathResponse(desc: string, status: string, exampleMsg: string, data?: object | null, schemaName: string = 'ResponseSchema') {
-  const properties = Joi.object({
+  let properties = Joi.object({
     status: Joi.string().example(status),
     message: Joi.string().example(exampleMsg),
   }).label(schemaName);
 
-  if (data) {
-    properties.append({
-      data
+  if (data !== undefined && data !== null) {
+    properties = properties.append({
+      data: Joi.object(data)
     });
   }
   
