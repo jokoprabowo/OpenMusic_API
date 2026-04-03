@@ -23,7 +23,7 @@ export const routes: ServerRoute[] = [
             201: pathResponse('User created successfully', 'success', 'Pengguna berhasil ditambahkan!', {
               userId: Joi.string().example('user-12345'),
             }, 'CreateUserResponseSchema'),
-            400: pathResponse('Bad Request', 'fail', '"username" is required'),
+            400: pathResponse('Bad Request', 'fail', 'Invalid request payload'),
           },
         },
       },
