@@ -256,6 +256,7 @@ class AlbumsHandler {
       const { likes, source } = await this._albumsService.getLikesAlbumById(id);
       const response = h.response({
         status: 'success',
+        message: 'Total like album berhasil ditemukan',
         data: {
           likes,
         },

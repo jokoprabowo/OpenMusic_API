@@ -60,6 +60,7 @@ class PlaylistsHandler {
       const playlists = await this._playlistsService.getPlaylistsByUserId(credentialId);
       const response = h.response({
         status: 'success',
+        message: 'Playlist berhasil diambil!',
         data: {
           playlists,
         },
@@ -133,6 +134,7 @@ class PlaylistsHandler {
 
       const response = h.response({
         status: 'success',
+        message: 'Lagu berhasil didapatkan!',
         data: {
           playlist,
         },
@@ -236,6 +238,7 @@ class PlaylistsHandler {
 
       const response = h.response({
         status: 'success',
+        message: 'Aktivitas berhasil didapatkan!',
         data: {
           playlistId,
           activities,
