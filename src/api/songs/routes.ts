@@ -3,6 +3,7 @@ import { pool } from '../../config/database';
 import SongsHandler from './handler';
 import { SongsService } from '../../services';
 import { SongsValidator } from '../../validators';
+import { ClientError } from '../../exceptions';
 import { pathResponse } from '../path';
 import Joi from 'joi';
 
@@ -36,6 +37,9 @@ export const routes: ServerRoute[] = [
           duration: Joi.number().integer().optional().example(306),
           albumId: Joi.string().optional().example('album-12345'),
         }).label('createSongPayloadSchema'),
+        failAction: (request, h, err) => {
+          throw new ClientError(err?.message as string);
+        },
       },
     },
   },
@@ -109,7 +113,7 @@ export const routes: ServerRoute[] = [
       plugins: {
         'hapi-swagger': {
           responses: {
-            200: pathResponse('Update a song by ID successfully', 'success', 'Lagu berhasil diperbarui'),
+            200: pathResponse('Update a song by ID successfully', 'success', 'Lagu berhasil diperbarui', null, 'putSongByIdResponseSchema'),
             400: pathResponse('Bad Request', 'fail', '"title" is required'),
             404: pathResponse('Not Found', 'fail', 'Gagal memperbarui lagu, id tidak ditemukan!'),
           },
@@ -123,7 +127,10 @@ export const routes: ServerRoute[] = [
           performer: Joi.string().required().example('Naff'),
           duration: Joi.number().integer().optional().example(306),
           albumId: Joi.string().optional().example('album-12345'),
-        }),
+        }).label('putSongPayloadSchema'),
+        failAction: (request, h, err) => {
+          throw new ClientError(err?.message as string);
+        },
       },
     },
   },
@@ -137,7 +144,7 @@ export const routes: ServerRoute[] = [
       plugins: {
         'hapi-swagger': {
           responses: {
-            200: pathResponse('Delete a song by ID successfully', 'success', 'Lagu berhasil dihapus!'),
+            200: pathResponse('Delete a song by ID successfully', 'success', 'Lagu berhasil dihapus!', null, 'deleteSongByIdResponseSchema'),
             404: pathResponse('Not Found', 'fail', 'Lagu gagal dihapus. Id tidak ditemukan!'),
           },
         },

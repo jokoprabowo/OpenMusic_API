@@ -1,11 +1,12 @@
 import { ServerRoute } from '@hapi/hapi';
-import Joi from 'joi';
 import { pool, redisClient } from '../../config/database';
 import path from 'node:path';
 import AlbumsHandler from './handler';
 import { AlbumsService, CacheService, StorageService } from  '../../services';
 import { AlbumsValidator } from '../../validators';
+import { ClientError } from '../../exceptions';
 import { pathResponse } from '../path';
+import Joi from 'joi';
 
 const cacheService = new CacheService(redisClient);
 const albumsService = new AlbumsService(pool, cacheService);
@@ -36,6 +37,9 @@ export const routes: ServerRoute[] = [
           year: Joi.number().integer().required().example(2020),
           cover: Joi.string().uri().optional().example('https://example.com/cover.jpg'),
         }).label('postAlbumPayloadSchema'),
+        failAction: (request, h, err) => {
+          throw new ClientError(err?.message as string);
+        },
       },
     },
   },
@@ -97,6 +101,9 @@ export const routes: ServerRoute[] = [
           name: Joi.string().required().example('Album B'),
           year: Joi.number().integer().required().example(2021),
         }).label('putAlbumByIdPayloadSchema'),
+        failAction: (request, h, err) => {
+          throw new ClientError(err?.message as string);
+        },
       },
     }
   },
@@ -154,6 +161,9 @@ export const routes: ServerRoute[] = [
         payload: Joi.object({
           cover: Joi.any().meta({ swaggerType: 'file' }).required().description('Album cover image file'),
         }),
+        failAction: (request, h, err) => {
+          throw new ClientError(err?.message as string);
+        },
       },
     },
   },
@@ -200,8 +210,11 @@ export const routes: ServerRoute[] = [
           id: Joi.string().required().example('album-12345'),
         }),
         headers: Joi.object({
-          Authorization: Joi.string().required().example('Bearer eyJhbGci0iJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTIzNDU2IiwiaWF0IjoxNjg4ODg4ODg4fQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'),
-        }),
+          authorization: Joi.string()
+            .pattern(/^Bearer\s.+$/)
+            .required()
+            .example('Bearer eyJhbGci0iJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTIzNDU2IiwiaWF0IjoxNjg4ODg4ODg4fQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'),
+        }).unknown(),
       },
     },
   },
@@ -227,8 +240,11 @@ export const routes: ServerRoute[] = [
           id: Joi.string().required().example('album-12345'),
         }),
         headers: Joi.object({
-          Authorization: Joi.string().required().example('Bearer eyJhbGci0iJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTIzNDU2IiwiaWF0IjoxNjg4ODg4ODg4fQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'),
-        }),
+          authorization: Joi.string()
+            .pattern(/^Bearer\s.+$/)
+            .required()
+            .example('Bearer eyJhbGci0iJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTIzNDU2IiwiaWF0IjoxNjg4ODg4ODg4fQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'),
+        }).unknown(),
       },
     },
   },
