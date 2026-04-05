@@ -40,7 +40,7 @@ class AuthenticationsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -81,7 +81,7 @@ class AuthenticationsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -114,7 +114,7 @@ class AuthenticationsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;

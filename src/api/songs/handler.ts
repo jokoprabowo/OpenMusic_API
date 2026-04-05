@@ -34,7 +34,7 @@ class SongsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -65,7 +65,7 @@ class SongsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -97,7 +97,7 @@ class SongsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -133,7 +133,7 @@ class SongsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -161,7 +161,7 @@ class SongsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
