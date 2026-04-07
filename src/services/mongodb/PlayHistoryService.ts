@@ -4,16 +4,14 @@ class PlayHistoryService {
   constructor(private readonly _model: typeof playHistoryModel){}
 
   async create(userId: string, songId: string): Promise<void> {
-    const data = new this._model();
-    data.userId = userId;
-    data.songId = songId;
-    data.playedAt = new Date().toISOString();
-    data.save();
+    await this._model.create({
+      userId,
+      songId,
+    });
   }
 
-  async findAllByUserId(userId: string): Promise<{userId: string, songId: string}[]> {
-    const data = await this._model.find({ userId });
-    return data;
+  async findAllByUserId(userId: string): Promise<{userId: string, songId: string, playedAt: Date}[]> {
+    return await this._model.find({ userId }).sort({ playedAt: -1 }).lean();
   }
 }
 
