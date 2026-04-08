@@ -34,8 +34,46 @@ const swaggerOptions: HapiSwagger.RegisterOptions = {
   info: {
     title: 'Open Music API Documentation',
     version: '1.0.0',
-
-  }
+    contact: {
+      name: 'Joko Prabowo',
+      email: 'jokoprabowo4550@gmail.com',
+      url: 'https://github.com/jokoprabowo',
+    }
+  },
+  tags: [
+    {
+      name: 'albums',
+      description: 'Endpoints related to albums',
+    },
+    {
+      name: 'authentications',
+      description: 'Endpoints related to authentications',
+    },
+    {
+      name: 'collaborations',
+      description: 'Endpoints related to collaborations',
+    },
+    {
+      name: 'exports',
+      description: 'Endpoints related to exports',
+    },
+    {
+      name: 'histories',
+      description: 'Endpoints related to histories',
+    },
+    {
+      name: 'playlists',
+      description: 'Endpoints related to playlists',
+    },
+    {
+      name: 'songs',
+      description: 'Endpoints related to songs',
+    },
+    {
+      name: 'users',
+      description: 'Endpoints related to users',
+    },
+  ]
 };
 
 const init = async () => {
