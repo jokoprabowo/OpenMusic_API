@@ -38,7 +38,7 @@ class PlaylistsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -60,6 +60,7 @@ class PlaylistsHandler {
       const playlists = await this._playlistsService.getPlaylistsByUserId(credentialId);
       const response = h.response({
         status: 'success',
+        message: 'Playlist berhasil diambil!',
         data: {
           playlists,
         },
@@ -69,7 +70,7 @@ class PlaylistsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -106,7 +107,7 @@ class PlaylistsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -133,6 +134,7 @@ class PlaylistsHandler {
 
       const response = h.response({
         status: 'success',
+        message: 'Lagu berhasil didapatkan!',
         data: {
           playlist,
         },
@@ -142,7 +144,7 @@ class PlaylistsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -179,7 +181,7 @@ class PlaylistsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -210,7 +212,7 @@ class PlaylistsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -236,6 +238,7 @@ class PlaylistsHandler {
 
       const response = h.response({
         status: 'success',
+        message: 'Aktivitas berhasil didapatkan!',
         data: {
           playlistId,
           activities,
@@ -246,7 +249,7 @@ class PlaylistsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;

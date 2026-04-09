@@ -1,5 +1,7 @@
 import Hapi, { Request, ResponseToolkit } from '@hapi/hapi';
 import Inert from '@hapi/inert';
+import vision from '@hapi/vision';
+import HapiSwagger from 'hapi-swagger';
 import Jwt from '@hapi/jwt';
 import dotenv from 'dotenv';
 import {  mongoDb, redisClient } from './config/database';
@@ -28,6 +30,52 @@ type JwtArtifacts = {
   };
 };
 
+const swaggerOptions: HapiSwagger.RegisterOptions = {
+  info: {
+    title: 'Open Music API Documentation',
+    version: '1.0.0',
+    contact: {
+      name: 'Joko Prabowo',
+      email: 'jokoprabowo4550@gmail.com',
+      url: 'https://github.com/jokoprabowo',
+    }
+  },
+  tags: [
+    {
+      name: 'albums',
+      description: 'Endpoints related to albums',
+    },
+    {
+      name: 'authentications',
+      description: 'Endpoints related to authentications',
+    },
+    {
+      name: 'collaborations',
+      description: 'Endpoints related to collaborations',
+    },
+    {
+      name: 'exports',
+      description: 'Endpoints related to exports',
+    },
+    {
+      name: 'histories',
+      description: 'Endpoints related to histories',
+    },
+    {
+      name: 'playlists',
+      description: 'Endpoints related to playlists',
+    },
+    {
+      name: 'songs',
+      description: 'Endpoints related to songs',
+    },
+    {
+      name: 'users',
+      description: 'Endpoints related to users',
+    },
+  ]
+};
+
 const init = async () => {
   await redisClient.connect().catch((error) => {
     console.error('An error occurred', error);
@@ -53,6 +101,13 @@ const init = async () => {
     {
       plugin: Inert,
     },
+    {
+      plugin: vision,
+    },
+    {
+      plugin: HapiSwagger,
+      options: swaggerOptions,
+    }
   ]);
 
   server.auth.strategy('openmusic_jwt', 'jwt', {
