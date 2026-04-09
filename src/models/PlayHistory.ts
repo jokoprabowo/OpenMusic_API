@@ -10,9 +10,11 @@ const playHistorySchema = new mongoose.Schema({
     required: true,
   },
   playedAt: {
-    type: String,
-    required: true,
+    type: Date,
+    default: Date.now,
   },
 });
+
+playHistorySchema.index({ userId: 1, playedAt: -1 });
 
 export const playHistoryModel = mongoose.model('PlayHistory', playHistorySchema);

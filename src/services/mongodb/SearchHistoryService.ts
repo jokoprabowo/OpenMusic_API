@@ -4,15 +4,14 @@ class SearchHistoryService {
   constructor(private readonly _model: typeof searchHistoryModel){}
 
   async create(userId: string, query: string): Promise<void> {
-    const data = new this._model();
-    data.userId = userId;
-    data.query = query;
-    data.save();
+    await this._model.create({
+      userId,
+      query,
+    });
   }
 
   async findAllByUserId(userId: string): Promise<{userId: string, query: string}[]> {
-    const data = await this._model.find({ userId }).limit(5);
-    return data;
+    return await this._model.find({ userId }).limit(10).lean();
   }
 }
 

@@ -11,4 +11,6 @@ const searchHistorySchema = new mongoose.Schema({
   },
 });
 
+searchHistorySchema.index({ userId: 1 });
+
 export const searchHistoryModel = mongoose.model('SearchHistory', searchHistorySchema);

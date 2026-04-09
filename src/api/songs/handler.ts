@@ -34,7 +34,7 @@ class SongsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -52,7 +52,7 @@ class SongsHandler {
 
   async getSongsHandler(request: Request, h: ResponseToolkit): Promise<ResponseObject> {
     try {
-      const { title, performer } = request.query as { title: string, performer: string };
+      const { title, performer } = request.query as { title: string | null, performer: string | null};
       const songs = await this._service.getSongs({ title, performer });
       const response = h.response({
         status: 'success',
@@ -65,7 +65,7 @@ class SongsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -97,7 +97,7 @@ class SongsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -133,7 +133,7 @@ class SongsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
@@ -161,7 +161,7 @@ class SongsHandler {
     } catch (error) {
       if (error instanceof AppError) {
         const response = h.response({
-          status: 'fail',
+          status: error.status,
           message: error.message,
         }).code(error.statusCode);
         return response;
