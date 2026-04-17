@@ -13,12 +13,10 @@ class CollaborationsService {
     await this._usersService.getUserById(userId);
 
     const id = ''.concat('collaboration-', nanoid(16));
-    const createdAt = new Date().toISOString();
-    const updatedAt = createdAt;
 
     const query = {
-      text: 'insert into collaborations values($1, $2, $3, $4, $5) returning id',
-      values: [id, playlistId, userId, createdAt, updatedAt],
+      text: 'insert into collaborations(id, playlist_id, user_id) values($1, $2, $3) returning id',
+      values: [id, playlistId, userId],
     };
 
     const result = await this._pool.query(query);

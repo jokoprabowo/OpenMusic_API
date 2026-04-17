@@ -10,13 +10,10 @@ class SongsService {
     { title: string, year: string, genre: string, performer: string,
       duration: number | null, albumId: string | null }): Promise<string> {
     const id = ''.concat('song-', nanoid(16));
-    const createdAt = new Date().toISOString();
-    const updatedAt = createdAt;
-
     const query = {
-      text: 'insert into songs values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id',
+      text: 'insert into songs(id, title, year, genre, performer, duration, album_id) values ($1, $2, $3, $4, $5, $6, $7) returning id',
       values: [
-        id, title, year, genre, performer, duration, albumId, createdAt, updatedAt,
+        id, title, year, genre, performer, duration, albumId,
       ],
     };
 
@@ -96,7 +93,7 @@ class SongsService {
   } : {
     title: string, year: number, genre: string, performer: string, duration: number | null, albumId: string | null,
   }): Promise<void> {
-    const updatedAt = new Date().toISOString();
+    const updatedAt = new Date();
 
     const query = {
       text: 'update songs set title = $1, year = $2, genre = $3, performer = $4, duration = $5,'
@@ -126,8 +123,6 @@ class SongsService {
 
   async addSongIntoPlaylist(playlistId: string, songId: string): Promise<string> {
     const id = ''.concat('songOnPlaylist-', nanoid(16));
-    const createdAt = new Date().toISOString();
-    const updatedAt = createdAt;
 
     const check = await this.getSongById(songId);
 
@@ -136,8 +131,8 @@ class SongsService {
     }
 
     const query = {
-      text: 'insert into songs_on_playlist values ($1, $2, $3, $4, $5) returning id',
-      values: [id, playlistId, songId, createdAt, updatedAt],
+      text: 'insert into songs_on_playlist values ($1, $2, $3) returning id',
+      values: [id, playlistId, songId],
     };
 
     const result = await this._pool.query(query);
