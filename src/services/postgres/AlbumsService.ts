@@ -12,12 +12,10 @@ class AlbumsService {
 
   async addAlbum(name: string, year: number, cover: string | null = null): Promise<string> {
     const id = ''.concat('album-', nanoid(16));
-    const createdAt = new Date().toISOString();
-    const updatedAt = createdAt;
 
     const query = {
-      text: 'insert into albums values($1, $2, $3, $4, $5, $6) returning id',
-      values: [id, name, year, cover, createdAt, updatedAt],
+      text: 'insert into albums(id, name, year, cover) values($1, $2, $3, $4) returning id',
+      values: [id, name, year, cover],
     };
 
     const result = await this._pool.query(query);
@@ -51,17 +49,11 @@ class AlbumsService {
 
     result.songs = songs.rows;
 
-    // if (!songs.rows.length) {
-    //   result.songs = songs.rows;
-    // } else {
-    //   result.songs = songs.rows.map(mapDBToSongs);
-    // }
-
     return result;
   }
 
   async editAlbumById(id: string, name: string, year: number): Promise<void> {
-    const updatedAt = new Date().toISOString();
+    const updatedAt = new Date();
 
     const query = {
       text: 'update albums set name = $1, year = $2, updated_at = $3 where id = $4 returning id',
@@ -76,7 +68,7 @@ class AlbumsService {
   }
 
   async addAlbumCover(id: string, url: string): Promise<void> {
-    const updatedAt = new Date().toISOString();
+    const updatedAt = new Date();
 
     const query = {
       text: 'update albums set cover = $1, updated_at = $2 where id = $3 returning id',
@@ -122,12 +114,10 @@ class AlbumsService {
     await this.verifyAlbumLikeById(albumId, userId);
 
     const id = ''.concat('like-', nanoid(16));
-    const createdAt = new Date().toISOString();
-    const updatedAt = createdAt;
 
     const query = {
-      text: 'insert into album_likes values($1, $2, $3, $4, $5) returning id',
-      values: [id, albumId, userId, createdAt, updatedAt],
+      text: 'insert into album_likes(id, album_id, user_id) values($1, $2, $3) returning id',
+      values: [id, albumId, userId],
     };
 
     const result = await this._pool.query(query);

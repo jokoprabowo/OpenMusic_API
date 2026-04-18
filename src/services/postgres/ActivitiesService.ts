@@ -7,12 +7,10 @@ class ActivitiesService {
 
   async addActivities(playlistId: string, songId: string, userId: string, action: string): Promise<void> {
     const id = ''.concat('activity-', nanoid(16));
-    const createdAt = new Date().toISOString();
-    const updatedAt = createdAt;
 
     const query = {
-      text: 'insert into activities values($1, $2, $3, $4, $5, $6, $7) returning id',
-      values: [id, playlistId, songId, userId, action, createdAt, updatedAt],
+      text: 'insert into activities(id, playlist_id, song_id, user_id, action) values($1, $2, $3, $4, $5) returning id',
+      values: [id, playlistId, songId, userId, action],
     };
 
     const result = await this._pool.query(query);

@@ -20,12 +20,13 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
       notNull: true,
     },
     created_at: {
-      type: 'TEXT',
+      type: 'timestamp',
       notNull: true,
+      default: pgm.func('current_timestamp'),
     },
     updated_at: {
-      type: 'TEXT',
-      notNull: true,
+      type: 'timestamp',
+      notNull: false,
     },
   });
 };

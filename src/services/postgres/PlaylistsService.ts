@@ -12,11 +12,9 @@ class PlaylistsService {
 
   async addPlaylist(name: string, owner: string): Promise<string> {
     const id = ''.concat('playlist-', nanoid(16));
-    const createdAt = new Date().toISOString();
-    const updatedAt = createdAt;
     const query = {
-      text: 'insert into playlists values($1, $2, $3, $4, $5) returning id',
-      values: [id, name, owner, createdAt, updatedAt],
+      text: 'insert into playlists(id, name, owner) values($1, $2, $3) returning id',
+      values: [id, name, owner],
     };
 
     const result = await this._pool.query(query);
